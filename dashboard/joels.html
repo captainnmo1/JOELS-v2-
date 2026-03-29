@@ -1,0 +1,3044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOELS — Joint Operations Economics Logistics System</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --void:#03060f; --base:#060a16; --panel:#0a1022; --card:#0e1528; --hover:#141d35; --lift:#1a2540;
+  --b1:#151f35; --b2:#1e2d48; --b3:#2a3d5e;
+  --g1:#c9a84c; --g2:#e8c97a; --g3:#8a6f2e; --g4:#d4b86a;
+  --gg:rgba(201,168,76,0.12); --gg2:rgba(201,168,76,0.06);
+  --t1:#f0e6d3; --t2:#9e8e78; --t3:#5a4f42; --t4:#7a6d5e;
+  --green:#10c981; --red:#ef4444; --amber:#f59e0b; --blue:#6b8cff;
+  --green-d:rgba(16,201,129,0.1); --red-d:rgba(239,68,68,0.1); --amber-d:rgba(245,158,11,0.1);
+  --ff:'Inter',sans-serif; --fs:'Inter',sans-serif; --fm:'JetBrains Mono',monospace;
+}
+html,body,#app{height:100%;background:var(--void);color:var(--t1);font-family:var(--fs);font-size:13px;-webkit-font-smoothing:antialiased;overflow:hidden;}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b3);border-radius:2px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeInScale{from{opacity:0;transform:scale(0.97)}to{opacity:1;transform:scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes barFill{from{width:0}to{width:75%}}
+@keyframes logoFade{0%{opacity:0}40%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@keyframes scanPulse{0%{opacity:0;transform:scaleX(0.3)}50%{opacity:1;transform:scaleX(1)}100%{opacity:0;transform:scaleX(0.3)}}
+.fade{animation:fadeIn 0.35s ease forwards}
+.fadescale{animation:fadeInScale 0.4s ease forwards}
+.shake{animation:shake 0.45s ease}
+.pulse-dot{animation:pulse 2s infinite}
+button{cursor:pointer;font-family:var(--fs);border:none;background:none}
+input,select{font-family:var(--fm);outline:none;background:none;border:none;color:var(--t1)}
+
+/* ── SCREEN MANAGER ── */
+.screen{position:absolute;inset:0;transition:opacity 0.4s ease;}
+.screen.hidden{opacity:0;pointer-events:none;}
+
+/* ═══════════════════════════════════════════
+   SPLASH SCREEN
+═══════════════════════════════════════════ */
+#splash{background:var(--void);display:flex;align-items:center;justify-content:center;z-index:100;}
+.sp-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:60px 60px;}
+.sp-radial{position:absolute;width:600px;height:600px;background:radial-gradient(circle,rgba(201,168,76,0.07) 0%,transparent 65%);top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;}
+.sp-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;animation:logoFade 3.8s ease forwards;}
+.sp-name{font-family:var(--ff);font-size:48px;font-weight:600;letter-spacing:0.05em;background:linear-gradient(160deg,var(--g3) 0%,var(--g2) 35%,var(--g1) 55%,var(--g3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-top:22px;}
+.sp-full{font-size:11px;letter-spacing:0.08em;color:var(--g3);margin-top:10px;font-family:var(--fs);font-weight:400;}
+.gold-rule{display:flex;align-items:center;gap:14px;margin:22px 0;}
+.gold-line{height:1px;width:110px;background:linear-gradient(90deg,transparent,var(--g1),transparent);}
+.gold-diamond{width:6px;height:6px;background:var(--g1);transform:rotate(45deg);}
+.sp-bar-wrap{width:200px;height:2px;background:var(--b2);border-radius:1px;overflow:hidden;margin-top:24px;}
+.sp-bar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--g3),var(--g2));border-radius:1px;animation:barFill 2.4s ease 0.6s forwards;}
+.sp-msg{font-size:10px;color:var(--t3);letter-spacing:0.05em;margin-top:12px;font-family:var(--fs);}
+.sp-ver{font-size:8px;color:var(--g3);letter-spacing:0.12em;margin-top:28px;font-family:var(--fs);}
+
+/* ═══════════════════════════════════════════
+   DEPARTMENT SELECTION
+═══════════════════════════════════════════ */
+#dept-select{background:var(--void);display:flex;align-items:center;justify-content:center;z-index:90;overflow-y:auto;}
+.ds-wrap{max-width:800px;width:100%;padding:36px 24px;}
+.ds-header{text-align:center;margin-bottom:36px;}
+.ds-joels{font-family:var(--ff);font-size:26px;font-weight:600;letter-spacing:0.02em;background:linear-gradient(135deg,var(--g3),var(--g2),var(--g1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;}
+.ds-tagline{font-size:10px;letter-spacing:0.06em;color:var(--t3);font-family:var(--fs);}
+.ds-prompt{font-family:var(--ff);font-size:15px;font-weight:400;color:var(--t2);margin-top:14px;letter-spacing:0.01em;}
+.dept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.dept-card{background:var(--card);border:1px solid var(--b2);border-radius:6px;padding:20px 18px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.dept-card:hover{border-color:var(--g1);transform:translateY(-2px);box-shadow:0 10px 36px rgba(201,168,76,0.12);}
+.dc-glow{position:absolute;inset:0;background:var(--gg2);opacity:0;transition:opacity 0.2s;pointer-events:none;}
+.dept-card:hover .dc-glow{opacity:1;}
+.dc-icon{font-size:20px;margin-bottom:10px;}
+.dc-name{font-size:14px;font-weight:600;color:var(--t1);letter-spacing:0em;}
+.dc-line{height:1px;background:var(--b2);margin:10px 0 8px;}
+.dc-enter{font-size:9px;color:var(--g1);letter-spacing:0.1em;font-family:var(--fs);opacity:0;transition:opacity 0.2s;}
+.dept-card:hover .dc-enter{opacity:1;}
+.ds-footer{text-align:center;margin-top:26px;font-size:9px;color:var(--t3);letter-spacing:0.05em;font-family:var(--fs);}
+
+/* ═══════════════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════════════ */
+#login{background:var(--void);display:flex;align-items:center;justify-content:center;z-index:80;}
+.login-box{width:380px;position:relative;z-index:1;}
+.login-logo{text-align:center;margin-bottom:30px;}
+.login-joels{font-family:var(--ff);font-size:26px;font-weight:600;letter-spacing:0.02em;background:linear-gradient(135deg,var(--g3),var(--g2),var(--g1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.login-dept-bar{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border:1px solid var(--b2);border-radius:6px;margin-bottom:28px;}
+.ldb-icon{font-size:22px;}
+.ldb-name{font-family:var(--ff);font-size:16px;font-weight:500;}
+.ldb-role{font-size:9px;color:var(--t3);letter-spacing:0.1em;font-family:var(--fs);}
+.login-field{margin-bottom:16px;}
+.lf-label{font-size:9px;letter-spacing:0.12em;color:var(--t3);font-family:var(--fs);font-weight:500;margin-bottom:6px;}
+.lf-input{width:100%;padding:12px 14px;background:rgba(0,0,0,0.35);border:1px solid var(--b2);border-radius:4px;color:var(--t1);font-size:13px;font-family:var(--fm);transition:border-color 0.15s;}
+.lf-input:focus{border-color:var(--g1);}
+.login-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--g3),var(--g1));border:none;border-radius:4px;color:var(--void);font-size:12px;font-weight:600;letter-spacing:0.04em;font-family:var(--fs);cursor:pointer;margin-top:6px;transition:opacity 0.15s;}
+.login-btn:hover{opacity:0.9;}
+.login-err{font-size:10px;color:var(--red);text-align:center;margin-top:8px;min-height:16px;font-family:var(--fs);}
+.login-rule{height:1px;background:var(--b1);margin:18px 0;}
+.login-help{font-size:10px;color:var(--t3);text-align:center;}
+.login-back{font-size:10px;color:var(--t3);text-align:center;margin-top:10px;cursor:pointer;transition:color 0.12s;}
+.login-back:hover{color:var(--g1);}
+
+/* ═══════════════════════════════════════════
+   PIN MODAL
+═══════════════════════════════════════════ */
+.pin-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9000;display:flex;align-items:center;justify-content:center;}
+.pin-box{background:var(--panel);border:1px solid var(--b3);border-radius:8px;width:390px;padding:30px;box-shadow:0 24px 80px rgba(0,0,0,0.7);}
+.pin-icon{font-size:32px;text-align:center;margin-bottom:12px;}
+.pin-title{font-family:var(--ff);font-size:18px;font-weight:600;text-align:center;margin-bottom:6px;}
+.pin-desc{font-size:11px;color:var(--t2);text-align:center;line-height:1.6;margin-bottom:22px;}
+.pin-input{width:100%;padding:14px;background:rgba(0,0,0,0.4);border:2px solid var(--b3);border-radius:4px;color:var(--t1);font-size:18px;font-family:var(--fm);text-align:center;letter-spacing:0.3em;margin-bottom:6px;transition:border-color 0.15s;}
+.pin-input:focus{outline:none;border-color:var(--g1);}
+.pin-err{font-size:10px;color:var(--red);text-align:center;min-height:16px;margin-bottom:14px;}
+.pin-btns{display:flex;gap:8px;}
+.pin-cancel{flex:1;padding:11px;background:transparent;border:1px solid var(--b3);border-radius:4px;color:var(--t2);font-size:11px;letter-spacing:0.08em;cursor:pointer;}
+.pin-submit{flex:2;padding:11px;background:linear-gradient(135deg,var(--g3),var(--g1));border:none;border-radius:4px;color:var(--void);font-size:11px;font-weight:700;letter-spacing:0.1em;cursor:pointer;}
+.pin-note{margin-top:14px;padding:9px 11px;background:rgba(0,0,0,0.3);border-radius:3px;border-left:2px solid var(--b3);font-size:9px;color:var(--t3);line-height:1.5;}
+
+/* ═══════════════════════════════════════════
+   MAIN DASHBOARD LAYOUT
+═══════════════════════════════════════════ */
+#dashboard{background:var(--base);display:flex;z-index:70;}
+
+/* SIDEBAR */
+.sidebar{width:202px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--b1);display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.sb-head{padding:15px 14px 12px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.sb-brand{font-family:var(--ff);font-size:18px;font-weight:700;background:linear-gradient(135deg,var(--g3),var(--g2),var(--g1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:0.08em;}
+.sb-ver{font-size:7px;color:var(--g3);background:var(--gg);padding:2px 5px;border-radius:2px;border:1px solid var(--g3)44;font-family:var(--fs);margin-left:4px;vertical-align:middle;letter-spacing:0.06em;}
+.sb-burger{display:flex;flex-direction:column;gap:3.5px;cursor:pointer;padding:5px;}
+.sb-line{width:14px;height:1.5px;background:var(--t3);border-radius:1px;transition:all 0.2s;}
+.sb-dept{padding:9px 14px;border-bottom:1px solid var(--b1);background:var(--gg2);flex-shrink:0;}
+.sb-dept-name{font-family:var(--ff);font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;}
+.sb-dept-role{font-size:10px;color:var(--t3);font-family:var(--fs);font-weight:400;margin-top:1px;}
+.sb-nav{padding:8px 0;flex-shrink:0;}
+.sb-nav-lbl{padding:4px 14px 3px;font-size:9px;letter-spacing:0.05em;color:var(--t3);font-family:var(--fs);font-weight:500;}
+.sb-item{padding:9px 14px;display:flex;align-items:center;gap:9px;font-size:11px;color:var(--t2);cursor:pointer;font-family:var(--fs);font-weight:400;transition:all 0.12s;position:relative;border-left:2px solid transparent;user-select:none;}
+.sb-item:hover{color:var(--t1);background:var(--hover);}
+.sb-item.active{color:var(--g1);background:var(--gg2);border-left-color:var(--g1);}
+.sb-badge{margin-left:auto;background:var(--red);color:white;font-size:8px;padding:1px 6px;border-radius:10px;font-family:var(--fs);}
+.sb-gpt{margin:6px 10px 8px;border:1px solid var(--g1)44;border-radius:6px;background:var(--gg2);padding:10px 12px;flex-shrink:0;}
+.gpt-w-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.gpt-w-name{font-family:var(--ff);font-size:12px;font-weight:500;color:var(--g1);display:flex;align-items:center;gap:6px;}
+.gpt-w-btn{background:var(--g1);color:var(--void);font-size:8px;padding:3px 8px;border-radius:2px;cursor:pointer;font-family:var(--fs);font-weight:700;letter-spacing:0.08em;border:none;}
+.gpt-w-status{display:flex;align-items:center;gap:5px;font-size:9px;color:var(--t3);font-family:var(--fs);}
+.gpt-w-dot{width:5px;height:5px;border-radius:50%;background:var(--green);}
+.sb-domain{padding:6px 0;border-top:1px solid var(--b1);flex-shrink:0;}
+.sb-session{padding:9px 14px;border-top:1px solid var(--b1);flex-shrink:0;}
+.ss-name{font-size:11px;color:var(--t1);font-family:var(--fs);margin-bottom:2px;}
+.ss-id{font-size:9px;color:var(--t3);font-family:var(--fm);}
+.sb-foot{padding:9px 14px;border-top:1px solid var(--b1);margin-top:auto;flex-shrink:0;}
+.sf-online{font-size:9px;font-family:var(--fs);margin-bottom:3px;}
+.sf-time{font-size:9px;color:var(--t3);font-family:var(--fm);margin-bottom:8px;}
+.sf-exit{width:100%;padding:6px;background:transparent;border:1px solid var(--g3);border-radius:3px;color:var(--g3);font-size:9px;font-family:var(--fs);cursor:pointer;letter-spacing:0.05em;transition:all 0.15s;}
+.sf-exit:hover{background:var(--gg2);color:var(--g1);border-color:var(--g1);}
+
+/* MAIN AREA */
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden;height:100vh;}
+
+/* TOP BAR */
+.topbar{padding:9px 18px;background:var(--panel);border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:11px;flex-shrink:0;}
+.tb-crumb{font-size:11px;color:var(--t2);display:flex;align-items:center;gap:6px;font-family:var(--fs);flex-shrink:0;}
+.tb-crumb .acc{font-size:14px;font-weight:600;}
+.tb-div{width:1px;height:16px;background:var(--b2);flex-shrink:0;}
+.tb-search-wrap{flex:1;max-width:380px;position:relative;}
+.tb-search-wrap input{width:100%;padding:7px 32px 7px 30px;background:rgba(0,0,0,0.25);border:1px solid var(--b2);border-radius:4px;color:var(--t1);font-size:11px;font-family:var(--fs);transition:border-color 0.15s;}
+.tb-search-wrap input:focus{border-color:var(--g1);}
+.tb-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:13px;pointer-events:none;}
+.tb-search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:14px;cursor:pointer;background:none;border:none;}
+.tb-cat{padding:7px 11px;background:transparent;border:1px solid var(--b2);border-radius:4px;color:var(--t2);font-size:10px;font-family:var(--fs);cursor:pointer;transition:all 0.12s;}
+.tb-cat:hover{border-color:var(--g1);color:var(--g1);}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.tb-refresh{padding:6px 10px;background:transparent;border:1px solid var(--b2);border-radius:3px;color:var(--t2);font-size:12px;cursor:pointer;transition:all 0.12s;}
+.tb-refresh:hover{border-color:var(--g1);color:var(--g1);}
+.tb-bell-wrap{position:relative;cursor:pointer;}
+.tb-bell{font-size:16px;color:var(--t2);}
+.tb-bell-badge{position:absolute;top:-4px;right:-5px;background:var(--red);color:white;font-size:7px;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--fs);}
+.tb-avatar{width:28px;height:28px;border-radius:50%;background:var(--gg);border:1px solid var(--g3);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--g1);font-family:var(--ff);font-weight:600;cursor:pointer;}
+
+/* PAGES */
+.page{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+.page.hidden{display:none;}
+
+/* HEADLINE STRIP */
+.hs-strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--b1);flex-shrink:0;}
+.hs-cell{padding:14px 18px;border-right:1px solid var(--b1);}
+.hs-cell:last-child{border-right:none;}
+.hs-val{font-family:var(--ff);font-size:22px;font-weight:600;line-height:1;margin-bottom:4px;letter-spacing:-0.01em;}
+.hs-lbl{font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);}
+
+/* DASHBOARD THREE-COL */
+.dash-cols{flex:1;display:grid;grid-template-columns:215px 1fr 1fr;overflow:hidden;}
+.dash-col{overflow-y:auto;border-right:1px solid var(--b1);}
+.dash-col:last-child{border-right:none;}
+
+/* FLIGHT LIST */
+.fl-header{padding:10px 13px;border-bottom:1px solid var(--b1);display:flex;gap:6px;flex-shrink:0;position:sticky;top:0;background:var(--panel);z-index:1;}
+.fl-filter{padding:3px 9px;background:transparent;border:1px solid var(--b2);border-radius:12px;color:var(--t2);font-size:9px;font-family:var(--fs);cursor:pointer;transition:all 0.12s;}
+.fl-filter.active{background:var(--gg);border-color:var(--g1);color:var(--g1);}
+.fl-row{padding:11px 13px;display:flex;align-items:center;gap:9px;border-bottom:1px solid var(--b1);cursor:pointer;transition:background 0.1s;user-select:none;}
+.fl-row:hover{background:var(--hover);}
+.fl-row.sel{background:var(--gg2);border-left:2px solid var(--g1);}
+.fl-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.fl-num{font-family:var(--fm);font-size:11px;color:var(--g1);width:44px;}
+.fl-route{font-size:10px;color:var(--t2);flex:1;}
+.fl-st{font-size:8px;letter-spacing:0.06em;}
+.fl-sep{height:1px;background:var(--b2);margin:4px 13px;}
+
+/* OPS HUB */
+.ops-section{padding:16px 16px 12px;border-bottom:1px solid var(--b1);}
+.ops-title{font-size:9px;letter-spacing:0.05em;color:var(--t3);font-family:var(--fs);font-weight:500;margin-bottom:12px;}
+.kpi-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.kpi-box{padding:10px 11px;background:var(--card);border:1px solid var(--b1);border-radius:4px;cursor:pointer;transition:border-color 0.12s;}
+.kpi-box:hover{border-color:var(--g1);}
+.kv{font-family:var(--ff);font-size:20px;font-weight:300;line-height:1;margin-bottom:3px;letter-spacing:0.02em;}
+.kl{font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);}
+.issue-row{padding:8px 0;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px;cursor:pointer;}
+.issue-row:last-child{border-bottom:none;}
+.i-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.i-flight{font-family:var(--fm);font-size:10px;color:var(--g1);}
+.i-text{font-size:10px;color:var(--t2);}
+.task-row{padding:7px 0;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:7px;}
+.task-row:last-child{border-bottom:none;}
+.t-arrow{color:var(--g1);font-size:11px;}
+.t-text{font-size:10px;color:var(--t2);flex:1;}
+.t-flight{font-family:var(--fm);font-size:9px;color:var(--t3);}
+
+/* RESULTS COL */
+.results-col{padding:14px 14px;}
+.results-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:200px;gap:10px;color:var(--t3);}
+.re-icon{font-size:26px;opacity:0.15;}
+.re-text{font-family:var(--ff);font-size:15px;font-weight:300;text-align:center;line-height:1.6;color:var(--t3);}
+.result-card{background:var(--card);border:1px solid var(--b2);border-top:2px solid var(--g1);border-radius:5px;overflow:hidden;margin-bottom:10px;animation:fadeIn 0.3s ease forwards;}
+.rc-head{padding:8px 12px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;background:var(--gg2);}
+.rc-title{font-family:var(--ff);font-size:12px;font-weight:500;color:var(--g1);letter-spacing:0.04em;}
+.rc-acts{display:flex;gap:8px;align-items:center;}
+.rc-pin{font-size:11px;color:var(--t3);cursor:pointer;}
+.rc-close{font-size:15px;color:var(--t3);cursor:pointer;font-family:var(--fs);}
+.rc-body{padding:12px 13px;}
+.rc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px;}
+.rck{padding:7px 9px;background:var(--panel);border-radius:3px;}
+.rckv{font-family:var(--ff);font-size:15px;font-weight:300;margin-bottom:2px;}
+.rckl{font-size:8px;color:var(--t3);letter-spacing:0.08em;font-family:var(--fs);}
+.rc-meta{display:flex;gap:10px;flex-wrap:wrap;}
+.rc-meta span{font-size:9px;color:var(--t3);font-family:var(--fs);}
+
+/* ═══════════════════════════════════════════
+   FLIGHT DETAIL POPUP
+═══════════════════════════════════════════ */
+.popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:8000;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;}
+.flight-popup{background:var(--panel);border:1px solid var(--b3);border-radius:8px;width:680px;max-height:85vh;overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,0.7);animation:fadeInScale 0.25s ease;}
+.fp-head{padding:16px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;background:var(--gg2);}
+.fp-id{display:flex;align-items:center;gap:12px;}
+.fp-live-dot{width:9px;height:9px;border-radius:50%;background:var(--green);}
+.fp-number{font-family:var(--ff);font-size:22px;font-weight:500;color:var(--g1);}
+.fp-route-text{font-family:var(--ff);font-size:17px;font-weight:300;color:var(--t1);}
+.fp-badge{background:rgba(16,201,129,0.12);color:var(--green);font-size:8px;padding:3px 9px;border-radius:12px;letter-spacing:0.1em;font-family:var(--fs);font-weight:500;}
+.fp-badge.sched{background:rgba(90,79,66,0.3);color:var(--t3);}
+.fp-sub-text{font-size:10px;color:var(--t3);font-family:var(--fs);margin-top:3px;}
+.fp-close-btn{color:var(--t3);font-size:20px;cursor:pointer;font-family:var(--fs);line-height:1;}
+.fp-prog{padding:11px 18px;border-bottom:1px solid var(--b1);}
+.fp-prog-labels{display:flex;justify-content:space-between;font-size:8px;color:var(--t3);font-family:var(--fm);margin-bottom:6px;}
+.fp-prog-bar{height:2px;background:var(--b2);border-radius:1px;overflow:hidden;}
+.fp-prog-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--g1));border-radius:1px;}
+.fp-cols{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--b1);}
+.fp-col{padding:14px 16px;border-right:1px solid var(--b1);}
+.fp-col:last-child{border-right:none;}
+.fp-col-title{font-size:9px;letter-spacing:0.05em;color:var(--t3);font-family:var(--fs);font-weight:500;margin-bottom:10px;}
+.fp-data-row{display:flex;justify-content:space-between;margin-bottom:8px;align-items:baseline;}
+.fdr-l{font-size:10px;color:var(--t3);font-family:var(--fs);}
+.fdr-v{font-family:var(--ff);font-size:14px;font-weight:400;color:var(--t1);}
+.fp-actions{padding:11px 16px;border-top:1px solid var(--b1);display:flex;gap:7px;background:var(--card);}
+.fp-btn-p{padding:7px 14px;background:linear-gradient(135deg,var(--g3),var(--g1));border:none;border-radius:4px;color:var(--void);font-size:10px;font-weight:600;letter-spacing:0.08em;cursor:pointer;}
+.fp-btn-s{padding:7px 13px;background:transparent;border:1px solid var(--b3);border-radius:4px;color:var(--t2);font-size:10px;cursor:pointer;transition:all 0.12s;}
+.fp-btn-s:hover{border-color:var(--g1);color:var(--g1);}
+
+
+/* ═══════════════════════════════════════════
+   JOELS GPT ANALYSIS POPUP
+═══════════════════════════════════════════ */
+.analysis-popup{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(860px,92vw);max-height:85vh;background:var(--panel);border:1px solid rgba(201,168,76,0.3);border-radius:10px;box-shadow:0 32px 100px rgba(0,0,0,0.8);z-index:9000;display:flex;flex-direction:column;animation:fadeInScale 0.2s ease;}
+.analysis-popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:8999;animation:fadeIn 0.2s ease;}
+.ap-head{padding:14px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;background:var(--gg2);border-radius:10px 10px 0 0;flex-shrink:0;}
+.ap-title{display:flex;align-items:center;gap:10px;}
+.ap-icon{font-size:16px;}
+.ap-name{font-size:13px;font-weight:600;color:var(--t1);}
+.ap-dept{font-size:9px;color:var(--t3);font-family:var(--fs);letter-spacing:0.05em;}
+.ap-actions{display:flex;gap:8px;align-items:center;}
+.ap-btn{padding:5px 12px;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;font-family:var(--fs);border:none;letter-spacing:0.03em;transition:opacity 0.15s;}
+.ap-btn-copy{background:var(--card);color:var(--t2);border:1px solid var(--b2);}
+.ap-btn-copy:hover{color:var(--t1);border-color:var(--b3);}
+.ap-close{color:var(--t3);font-size:18px;cursor:pointer;padding:2px 8px;border-radius:3px;border:1px solid transparent;transition:all 0.12s;background:none;}
+.ap-close:hover{color:var(--red);border-color:rgba(239,68,68,0.3);background:var(--red-d);}
+.ap-body{padding:22px 24px;overflow-y:auto;flex:1;}
+.ap-body h2{font-size:15px;font-weight:600;color:var(--t1);margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid var(--b1);}
+.ap-body h3{font-size:12px;font-weight:600;color:var(--t2);margin:18px 0 8px;}
+.ap-body p{font-size:11px;color:var(--t2);line-height:1.7;margin-bottom:10px;}
+.ap-body strong{color:var(--t1);font-weight:600;}
+.ap-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11px;}
+.ap-table th{padding:8px 12px;text-align:left;font-size:9px;letter-spacing:0.06em;color:var(--t3);font-weight:500;border-bottom:1px solid var(--b2);font-family:var(--fs);}
+.ap-table td{padding:9px 12px;color:var(--t1);border-bottom:1px solid var(--b1);font-family:var(--fs);}
+.ap-table tr:last-child td{border-bottom:none;}
+.ap-table tr:hover td{background:var(--gg2);}
+.ap-table td.num{text-align:right;font-family:var(--fm);font-size:11px;}
+.ap-table td.pos{color:var(--green);}
+.ap-table td.neg{color:var(--red);}
+.ap-table td.warn{color:var(--amber);}
+.ap-section{margin-bottom:20px;padding:14px 16px;background:var(--card);border-radius:6px;border-left:3px solid var(--b2);}
+.ap-section.critical{border-left-color:var(--red);}
+.ap-section.warn{border-left-color:var(--amber);}
+.ap-section.good{border-left-color:var(--green);}
+.ap-footer{padding:10px 18px;border-top:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;background:var(--gg2);border-radius:0 0 10px 10px;flex-shrink:0;}
+.ap-meta{font-size:9px;color:var(--t3);font-family:var(--fs);}
+.ap-chat-btn{padding:6px 14px;background:var(--g1);color:var(--void);border:none;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;font-family:var(--fs);}
+
+/* ═══════════════════════════════════════════
+   JOELS GPT POPUP
+═══════════════════════════════════════════ */
+.gpt-popup{position:fixed;bottom:80px;right:24px;width:400px;max-height:72vh;background:var(--panel);border:1px solid rgba(201,168,76,0.25);border-radius:8px;box-shadow:0 24px 80px rgba(0,0,0,0.7),0 0 0 1px rgba(201,168,76,0.05);z-index:7500;animation:fadeInScale 0.25s ease;display:flex;flex-direction:column;overflow:hidden;}
+.gpt-popup.minimized .gpt-p-body{display:none;}
+.gpt-p-head{padding:12px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;background:var(--gg2);border-radius:8px 8px 0 0;cursor:move;flex-shrink:0;}
+.gpt-p-title{display:flex;align-items:center;gap:9px;}
+.gpt-p-name{font-family:var(--ff);font-size:14px;font-weight:600;color:var(--g1);}
+.gpt-p-sub{font-size:8px;color:var(--t3);font-family:var(--fs);}
+.gpt-p-controls{display:flex;gap:8px;align-items:center;}
+.gpt-p-ctrl{color:var(--t3);font-size:14px;cursor:pointer;font-family:var(--fs);padding:3px 7px;border-radius:3px;transition:all 0.12s;line-height:1;border:1px solid transparent;}
+.gpt-p-ctrl:hover{color:var(--g1);border-color:rgba(201,168,76,0.3);background:var(--gg2);}
+.gpt-p-ctrl#gpt-close:hover{color:var(--red);border-color:rgba(239,68,68,0.3);background:var(--red-d);}
+.gpt-p-body{padding:14px;display:flex;flex-direction:column;flex:1;overflow:hidden;}
+.gpt-messages{flex:1;overflow-y:auto;margin-bottom:10px;}
+.gpt-hello{font-family:var(--ff);font-size:14px;font-weight:400;color:var(--t1);line-height:1.6;margin-bottom:14px;}
+.gpt-sug-lbl{font-size:9px;letter-spacing:0.05em;color:var(--t3);font-family:var(--fs);font-weight:500;margin-bottom:7px;}
+.gpt-sugs{display:flex;flex-direction:column;gap:5px;margin-bottom:14px;}
+.gpt-sug{padding:8px 11px;background:var(--card);border:1px solid var(--b2);border-radius:4px;font-size:10px;color:var(--t2);cursor:pointer;font-family:var(--fs);transition:all 0.12s;text-align:left;}
+.gpt-sug:hover{border-color:var(--g1);color:var(--g1);background:var(--gg2);}
+.gpt-rule{height:1px;background:var(--b1);margin-bottom:10px;flex-shrink:0;}
+.gpt-input-area{flex-shrink:0;}
+.gpt-input-row{display:flex;gap:7px;}
+.gpt-input{flex:1;padding:9px 12px;background:rgba(0,0,0,0.3);border:1px solid var(--b2);border-radius:4px;color:var(--t1);font-size:11px;font-family:var(--fs);}
+.gpt-input:focus{border-color:var(--g1);outline:none;}
+.gpt-send{padding:9px 14px;background:linear-gradient(135deg,var(--g3),var(--g1));border:none;border-radius:4px;color:var(--void);font-size:13px;cursor:pointer;flex-shrink:0;}
+.gpt-send:hover{opacity:0.88;}
+.gpt-msg-user{padding:8px 11px;background:var(--gg2);border-radius:4px;font-size:11px;color:var(--t1);margin-bottom:8px;font-family:var(--fs);border-left:2px solid var(--g1);}
+.gpt-msg-bot{padding:10px 12px;background:var(--card);border-radius:4px;font-size:11px;color:var(--t1);margin-bottom:8px;font-family:var(--fs);line-height:1.6;}
+.gpt-msg-thinking{padding:8px 11px;background:var(--card);border-radius:4px;font-size:11px;color:var(--t3);margin-bottom:8px;font-family:var(--fs);display:flex;align-items:center;gap:8px;}
+.gpt-think-dots{display:flex;gap:3px;}
+.gpt-think-dots span{width:4px;height:4px;border-radius:50%;background:var(--t3);animation:pulse 1.2s infinite;}
+.gpt-think-dots span:nth-child(2){animation-delay:0.2s;}
+.gpt-think-dots span:nth-child(3){animation-delay:0.4s;}
+
+/* ═══════════════════════════════════════════
+   FEATURE FINDER
+═══════════════════════════════════════════ */
+.finder-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:8500;display:flex;align-items:center;justify-content:center;animation:fadeIn 0.2s ease;}
+.finder-box{background:var(--panel);border:1px solid var(--b2);border-radius:8px;width:680px;max-height:80vh;overflow:hidden;box-shadow:0 28px 90px rgba(0,0,0,0.7);}
+.finder-head{padding:14px 18px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;}
+.finder-title{font-family:var(--ff);font-size:22px;font-weight:300;color:var(--t1);}
+.finder-close{color:var(--t3);font-size:20px;cursor:pointer;font-family:var(--fs);}
+.finder-search-wrap{padding:12px 18px;border-bottom:1px solid var(--b1);position:relative;}
+.finder-si{position:absolute;left:27px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:14px;pointer-events:none;}
+.finder-search-wrap input{width:100%;padding:10px 14px 10px 36px;background:rgba(0,0,0,0.25);border:1px solid var(--b2);border-radius:5px;color:var(--t1);font-size:12px;font-family:var(--fs);}
+.finder-search-wrap input:focus{border-color:var(--g1);}
+.finder-cats-lbl{padding:9px 18px 5px;font-size:9px;letter-spacing:0.05em;color:var(--t3);font-family:var(--fs);font-weight:500;}
+.finder-cats{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;padding:5px 18px 12px;border-bottom:1px solid var(--b1);}
+.finder-cat{background:var(--card);border:1px solid var(--b1);border-radius:5px;padding:10px 6px;text-align:center;cursor:pointer;transition:all 0.12s;}
+.finder-cat:hover,.finder-cat.active{border-color:var(--g1);background:var(--gg2);}
+.fc-icon{font-size:16px;margin-bottom:4px;}
+.fc-name{font-size:9px;color:var(--t2);font-family:var(--fs);}
+.finder-cat.active .fc-name{color:var(--g1);}
+.finder-lists{display:grid;grid-template-columns:1fr 1fr;max-height:240px;overflow-y:auto;}
+.finder-list{padding:12px 18px;border-right:1px solid var(--b1);}
+.finder-list:last-child{border-right:none;}
+.fl-title{font-size:9px;letter-spacing:0.05em;color:var(--t3);font-family:var(--fs);font-weight:500;margin-bottom:8px;}
+.fl-item{padding:7px 0;border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:7px;cursor:pointer;}
+.fl-item:last-child{border-bottom:none;}
+.fl-item:hover .fl-item-text{color:var(--g1);}
+.fl-arrow{color:var(--g1);font-size:10px;}
+.fl-item-text{font-size:10px;color:var(--t2);flex:1;font-family:var(--fs);}
+.fl-dept{font-size:9px;color:var(--t3);font-family:var(--fs);}
+
+/* ═══════════════════════════════════════════
+   FLIGHTS PAGE
+═══════════════════════════════════════════ */
+.flights-page{padding:22px 24px;overflow-y:auto;}
+.page-heading{font-family:var(--ff);font-size:30px;font-weight:300;color:var(--t1);margin-bottom:4px;letter-spacing:0.02em;}
+.page-sub{font-size:11px;color:var(--t3);font-family:var(--fs);margin-bottom:20px;}
+.flights-table{width:100%;border-collapse:collapse;}
+.ft-head{font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);font-weight:500;padding:8px 12px;border-bottom:1px solid var(--b2);text-align:left;}
+.ft-row{border-bottom:1px solid var(--b1);cursor:pointer;transition:background 0.1s;}
+.ft-row:hover{background:var(--hover);}
+.ft-cell{padding:11px 12px;font-size:11px;color:var(--t2);font-family:var(--fs);}
+.ft-cell.num{font-family:var(--fm);color:var(--g1);}
+.ft-cell.money{font-family:var(--ff);font-size:13px;font-weight:400;}
+
+/* ═══════════════════════════════════════════
+   ALERTS PAGE
+═══════════════════════════════════════════ */
+.alerts-page{padding:22px 24px;overflow-y:auto;}
+.alert-filters{display:flex;gap:7px;margin-bottom:18px;align-items:center;}
+.af-btn{padding:5px 13px;border-radius:14px;font-size:10px;font-family:var(--fs);cursor:pointer;border:1px solid var(--b2);background:transparent;color:var(--t2);transition:all 0.12s;}
+.af-btn.active{background:var(--gg);border-color:var(--g1);color:var(--g1);}
+.af-btn.crit{border-color:var(--red);color:var(--red);background:var(--red-d);}
+.af-btn.warn{border-color:var(--amber);color:var(--amber);background:var(--amber-d);}
+.alert-card{background:var(--card);border:1px solid var(--b2);border-radius:6px;padding:14px 16px;margin-bottom:9px;border-left:3px solid var(--red);cursor:pointer;transition:border-color 0.15s;animation:fadeIn 0.3s ease;}
+.alert-card.warn{border-left-color:var(--amber);}
+.alert-card.info{border-left-color:var(--g1);}
+.alert-card:hover{border-color:var(--b3);}
+.ac-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.ac-sev{font-size:8px;padding:2px 7px;border-radius:10px;font-weight:600;letter-spacing:0.1em;font-family:var(--fs);}
+.ac-flight{font-family:var(--fm);font-size:11px;color:var(--g1);}
+.ac-route{font-size:11px;color:var(--t3);font-family:var(--fs);}
+.ac-ebit{margin-left:auto;font-family:var(--ff);font-size:14px;font-weight:400;}
+.ac-arr{color:var(--g1);font-size:15px;margin-left:8px;}
+.ac-msg{font-size:11px;color:var(--t2);font-family:var(--fs);line-height:1.5;}
+
+/* ═══════════════════════════════════════════
+   QUERY PAGE
+═══════════════════════════════════════════ */
+.query-page{padding:22px 24px;overflow-y:auto;}
+.query-bar-wrap{display:flex;gap:10px;margin-bottom:20px;}
+.query-input-big{flex:1;padding:12px 16px 12px 40px;background:var(--card);border:1px solid var(--b2);border-radius:6px;color:var(--t1);font-size:13px;font-family:var(--fs);transition:border-color 0.15s;}
+.query-input-big:focus{border-color:var(--g1);}
+.query-si{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:16px;pointer-events:none;}
+.query-cat-select{padding:12px 14px;background:var(--card);border:1px solid var(--b2);border-radius:6px;color:var(--t2);font-size:11px;font-family:var(--fs);cursor:pointer;}
+.query-run-btn{padding:12px 20px;background:linear-gradient(135deg,var(--g3),var(--g1));border:none;border-radius:6px;color:var(--void);font-size:11px;font-weight:600;letter-spacing:0.08em;cursor:pointer;}
+.query-categories{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:24px;}
+.qcat{background:var(--card);border:1px solid var(--b1);border-radius:5px;padding:12px 8px;text-align:center;cursor:pointer;transition:all 0.12s;}
+.qcat:hover{border-color:var(--g1);background:var(--gg2);}
+.qcat-icon{font-size:18px;margin-bottom:5px;}
+.qcat-name{font-size:10px;color:var(--t2);font-family:var(--fs);}
+.query-results-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+/* ═══════════════════════════════════════════
+   WHAT-IF PAGE
+═══════════════════════════════════════════ */
+.whatif-page{padding:22px 24px;overflow-y:auto;display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;}
+.wi-controls{background:var(--card);border:1px solid var(--b2);border-radius:6px;overflow:hidden;}
+.wi-ctrl-head{padding:12px 14px;border-bottom:1px solid var(--b1);background:var(--gg2);}
+.wi-ctrl-title{font-family:var(--ff);font-size:15px;font-weight:400;color:var(--g1);}
+.wi-ctrl-body{padding:14px;}
+.wi-field{margin-bottom:13px;}
+.wi-label{font-size:9px;letter-spacing:0.1em;color:var(--t3);font-family:var(--fs);font-weight:500;margin-bottom:5px;}
+.wi-select{width:100%;padding:8px 10px;background:rgba(0,0,0,0.3);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font-size:11px;font-family:var(--fs);}
+.wi-input{width:100%;padding:8px 10px;background:rgba(0,0,0,0.3);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font-size:11px;font-family:var(--fm);transition:border-color 0.15s;}
+.wi-input:focus{border-color:var(--g1);}
+.wi-scenarios{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.wi-sug{padding:8px 10px;background:rgba(0,0,0,0.2);border:1px solid var(--b2);border-radius:3px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:all 0.12s;}
+.wi-sug:hover,.wi-sug.active{border-color:var(--g1);background:var(--gg2);}
+.wi-sug-name{font-size:10px;color:var(--t2);font-family:var(--fs);}
+.wi-check{width:14px;height:14px;border-radius:2px;border:1px solid var(--b3);display:flex;align-items:center;justify-content:center;font-size:9px;}
+.wi-sug.active .wi-check{background:var(--g1);border-color:var(--g1);color:var(--void);}
+.wi-run-btn{width:100%;padding:11px;background:linear-gradient(135deg,var(--g3),var(--g1));border:none;border-radius:4px;color:var(--void);font-size:11px;font-weight:700;letter-spacing:0.1em;cursor:pointer;}
+.wi-results{display:flex;flex-direction:column;gap:12px;}
+.wi-base-strip{background:var(--card);border:1px solid var(--b2);border-radius:6px;padding:14px 16px;display:flex;gap:24px;border-top:2px solid var(--g1);}
+.wi-base-kpi{flex:1;}
+.wi-base-label{font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);margin-bottom:4px;}
+.wi-base-val{font-family:var(--ff);font-size:22px;font-weight:300;}
+.wi-scenarios-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.wi-sc-card{background:var(--card);border:1px solid var(--b2);border-radius:5px;padding:12px;border-top:2px solid var(--b2);}
+.wi-sc-name{font-size:9px;color:var(--t3);font-family:var(--fs);margin-bottom:6px;}
+.wi-sc-val{font-family:var(--ff);font-size:17px;font-weight:300;margin-bottom:4px;}
+.wi-sc-delta{font-size:10px;font-family:var(--fs);}
+
+/* ═══════════════════════════════════════════
+   COMPUTE PAGE
+═══════════════════════════════════════════ */
+.compute-page{padding:22px 24px;overflow-y:auto;display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start;}
+.cp-form{background:var(--card);border:1px solid var(--b2);border-radius:6px;overflow:hidden;}
+.cp-form-head{padding:12px 14px;border-bottom:1px solid var(--b1);background:var(--gg2);}
+.cp-form-title{font-family:var(--ff);font-size:15px;font-weight:400;color:var(--g1);}
+.cp-form-body{padding:14px;display:flex;flex-direction:column;gap:10px;}
+.cp-templates{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.cp-tpl{padding:4px 10px;background:transparent;border:1px solid var(--b2);border-radius:12px;color:var(--t2);font-size:9px;font-family:var(--fs);cursor:pointer;transition:all 0.12s;}
+.cp-tpl:hover,.cp-tpl.active{border-color:var(--g1);color:var(--g1);background:var(--gg2);}
+.cp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.cp-field{display:flex;flex-direction:column;gap:3px;}
+.cp-lbl{font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);font-weight:500;}
+.cp-inp{padding:7px 9px;background:rgba(0,0,0,0.3);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font-size:11px;font-family:var(--fm);width:100%;transition:border-color 0.15s;}
+.cp-inp:focus{border-color:var(--g1);}
+.cp-sel{padding:7px 9px;background:rgba(0,0,0,0.3);border:1px solid var(--b2);border-radius:3px;color:var(--t1);font-size:11px;font-family:var(--fs);width:100%;}
+.cp-run{width:100%;padding:11px;background:linear-gradient(135deg,var(--g3),var(--g1));border:none;border-radius:4px;color:var(--void);font-size:11px;font-weight:700;letter-spacing:0.1em;cursor:pointer;margin-top:4px;}
+.cp-results{display:flex;flex-direction:column;gap:12px;}
+.cp-result-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:10px;color:var(--t3);}
+
+/* ═══════════════════════════════════════════
+   REPORTS PAGE
+═══════════════════════════════════════════ */
+.reports-page{padding:22px 24px;overflow-y:auto;}
+.reports-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.report-card{background:var(--card);border:1px solid var(--b2);border-radius:6px;overflow:hidden;}
+.rp-head{padding:12px 14px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;background:var(--gg2);}
+.rp-title{font-family:var(--ff);font-size:15px;font-weight:400;color:var(--g1);}
+.rp-export{padding:4px 10px;background:transparent;border:1px solid var(--g3);border-radius:3px;color:var(--g3);font-size:9px;font-family:var(--fs);cursor:pointer;transition:all 0.12s;}
+.rp-export:hover{background:var(--gg2);color:var(--g1);border-color:var(--g1);}
+.rp-body{padding:14px;}
+.rp-row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--b1);}
+.rp-row:last-child{border-bottom:none;}
+.rp-label{font-size:11px;color:var(--t2);font-family:var(--fs);}
+.rp-value{font-family:var(--ff);font-size:16px;font-weight:300;}
+
+/* ═══════════════════════════════════════════
+   SETTINGS PAGE
+═══════════════════════════════════════════ */
+.settings-page{display:grid;grid-template-columns:180px 1fr;height:100%;overflow:hidden;}
+.settings-nav{border-right:1px solid var(--b1);padding:14px 0;overflow-y:auto;}
+.sn-head{padding:4px 14px 10px;font-family:var(--ff);font-size:14px;font-weight:300;color:var(--t3);}
+.sn-item{padding:9px 14px;font-size:11px;color:var(--t2);cursor:pointer;font-family:var(--fs);transition:all 0.12s;border-left:2px solid transparent;}
+.sn-item:hover{color:var(--t1);background:var(--hover);}
+.sn-item.active{color:var(--g1);background:var(--gg2);border-left-color:var(--g1);}
+.settings-content{padding:24px 28px;overflow-y:auto;}
+.sc-section{margin-bottom:28px;}
+.sc-heading{font-family:var(--ff);font-size:20px;font-weight:300;color:var(--t1);margin-bottom:16px;}
+.sc-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--b1);}
+.sc-row:last-child{border-bottom:none;}
+.sc-label{font-size:11px;color:var(--t2);font-family:var(--fs);}
+.sc-toggle{width:34px;height:18px;background:var(--g1);border-radius:9px;position:relative;cursor:pointer;transition:background 0.2s;}
+.sc-toggle::after{content:'';position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:var(--void);transition:right 0.2s;}
+.sc-toggle.off{background:var(--b2);}
+.sc-toggle.off::after{right:auto;left:2px;}
+.sc-select{background:var(--card);border:1px solid var(--b2);color:var(--t1);padding:5px 10px;border-radius:4px;font-size:10px;font-family:var(--fs);}
+
+/* ═══════════════════════════════════════════
+   SHARED UTILITIES
+═══════════════════════════════════════════ */
+.spinner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:32px;}
+.spinner-ring{width:24px;height:24px;border:2px solid var(--b2);border-top-color:var(--g1);border-radius:50%;animation:spin 0.7s linear infinite;}
+.spinner-text{font-size:9px;letter-spacing:0.15em;color:var(--t3);font-family:var(--fs);}
+.err-box{padding:10px 13px;background:var(--red-d);border:1px solid var(--red);border-radius:4px;color:var(--red);font-size:11px;font-family:var(--fs);margin-bottom:10px;}
+
+/* CROSS-DOMAIN ACCESS PANEL */
+.cross-domain{padding:16px;}
+.cd-title{font-family:var(--ff);font-size:18px;font-weight:300;color:var(--t1);margin-bottom:6px;}
+.cd-desc{font-size:10px;color:var(--t3);font-family:var(--fs);margin-bottom:16px;line-height:1.5;}
+.cd-requests{display:flex;flex-direction:column;gap:8px;}
+.cd-req{background:var(--card);border:1px solid var(--b2);border-radius:5px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;}
+.cd-req.granted{border-color:var(--b3);}
+.cd-req-left{display:flex;align-items:center;gap:10px;}
+.cd-req-icon{font-size:18px;}
+.cd-req-name{font-size:11px;color:var(--t1);font-family:var(--fs);margin-bottom:2px;}
+.cd-req-dept{font-size:9px;color:var(--t3);font-family:var(--fs);}
+.cd-grant-badge{font-size:8px;padding:2px 7px;border-radius:10px;letter-spacing:0.08em;font-family:var(--fs);}
+.cd-req-btn{padding:5px 12px;border:1px solid var(--b3);border-radius:3px;color:var(--t2);font-size:9px;font-family:var(--fs);cursor:pointer;background:transparent;transition:all 0.12s;}
+.cd-req-btn:hover{border-color:var(--g1);color:var(--g1);}
+
+/* IMPACT WINDOW */
+.impact-window{margin:0 14px 14px;background:var(--void);border:1px solid var(--b2);border-radius:5px;padding:14px;border-left:3px solid var(--g1);}
+.iw-title{font-size:9px;letter-spacing:0.12em;color:var(--g1);font-family:var(--fs);font-weight:600;margin-bottom:10px;}
+.iw-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.iw-kpi{padding:8px 10px;background:rgba(0,0,0,0.2);border-radius:3px;}
+.iw-val{font-family:var(--ff);font-size:16px;font-weight:300;margin-bottom:2px;}
+.iw-label{font-size:8px;letter-spacing:0.08em;color:var(--tl);font-family:var(--fs);}
+.iw-note{font-size:8px;color:var(--t3);margin-top:2px;font-family:var(--fs);}
+
+/* Search results dropdown */
+.search-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--panel);border:1px solid var(--b3);border-radius:4px;margin-top:3px;max-height:300px;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,0.6);z-index:9999;}
+.sd-item{padding:9px 12px;border-bottom:1px solid var(--b1);cursor:pointer;display:flex;align-items:center;gap:9px;transition:background 0.1s;}
+.sd-item:hover{background:var(--hover);}
+.sd-badge{font-size:8px;padding:2px 5px;border-radius:2px;font-weight:700;flex-shrink:0;}
+.sd-title{font-family:var(--fm);font-size:10px;margin-bottom:1px;}
+.sd-sub{font-size:9px;color:var(--t3);font-family:var(--fs);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.search-no-results{padding:14px;text-align:center;color:var(--t3);font-size:10px;font-family:var(--fs);}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══════════════════════════════════════════
+     SPLASH SCREEN
+══════════════════════════════════════════ -->
+<div id="splash" class="screen">
+  <div class="sp-grid"></div>
+  <div class="sp-radial"></div>
+  <div class="sp-content">
+    <svg width="170" height="122" viewBox="0 0 170 122">
+      <defs>
+        <linearGradient id="lg-main" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#8a6f2e"/>
+          <stop offset="30%" stop-color="#e8c97a"/>
+          <stop offset="60%" stop-color="#c9a84c"/>
+          <stop offset="100%" stop-color="#8a6f2e"/>
+        </linearGradient>
+        <linearGradient id="lg-jet" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#8a6f2e"/>
+          <stop offset="50%" stop-color="#e8c97a"/>
+          <stop offset="100%" stop-color="#c9a84c"/>
+        </linearGradient>
+        <filter id="glow-f">
+          <feGaussianBlur stdDeviation="2.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <text x="12" y="102" font-family="Cormorant Garamond,Georgia,serif" font-size="102" font-weight="600" fill="url(#lg-main)" filter="url(#glow-f)">J</text>
+      <path d="M26 64 L140 32 L144 37 L50 72 Z" fill="url(#lg-jet)" opacity="0.93"/>
+      <path d="M140 32 L157 24 L144 37 Z" fill="#e8c97a"/>
+      <path d="M84 51 L118 34 L112 61 Z" fill="url(#lg-jet)" opacity="0.76"/>
+      <path d="M30 68 L40 53 L52 69 Z" fill="url(#lg-jet)" opacity="0.66"/>
+      <ellipse cx="94" cy="46" rx="3" ry="2.2" fill="#e8c97a" opacity="0.9"/>
+      <ellipse cx="105" cy="42" rx="2.5" ry="1.9" fill="#c9a84c" opacity="0.8"/>
+      <ellipse cx="114" cy="39" rx="2" ry="1.6" fill="#c9a84c" opacity="0.7"/>
+      <path d="M28 69 L4 84" stroke="url(#lg-main)" stroke-width="1.2" fill="none" opacity="0.3"/>
+      <path d="M30 73 L2 90" stroke="url(#lg-main)" stroke-width="0.6" fill="none" opacity="0.15"/>
+    </svg>
+    <div class="sp-name">J O E L S</div>
+    <div class="sp-full">JOINT OPERATIONS ECONOMICS LOGISTICS SYSTEM</div>
+    <div class="gold-rule">
+      <div class="gold-line"></div>
+      <div class="gold-diamond"></div>
+      <div class="gold-line"></div>
+    </div>
+    <div class="sp-bar-wrap"><div class="sp-bar-fill"></div></div>
+    <div class="sp-msg" id="sp-msg">INITIALISING JOELS v2.0...</div>
+    <div class="sp-ver">v 2.0 &nbsp;·&nbsp; JOELS GPT ENGINE</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     DEPARTMENT SELECTION
+══════════════════════════════════════════ -->
+<div id="dept-select" class="screen hidden">
+  <div class="sp-grid" style="opacity:0.12;"></div>
+  <div class="ds-wrap fadescale">
+    <div class="ds-header">
+      <svg width="68" height="50" viewBox="0 0 170 122" style="margin-bottom:8px;">
+        <defs><linearGradient id="lg-ds" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8a6f2e"/><stop offset="50%" stop-color="#e8c97a"/><stop offset="100%" stop-color="#8a6f2e"/></linearGradient></defs>
+        <text x="12" y="102" font-family="Cormorant Garamond,Georgia,serif" font-size="102" font-weight="600" fill="url(#lg-ds)">J</text>
+        <path d="M26 64 L140 32 L144 37 L50 72 Z" fill="url(#lg-ds)" opacity="0.9"/>
+        <path d="M140 32 L157 24 L144 37 Z" fill="#e8c97a"/>
+        <path d="M84 51 L118 34 L112 61 Z" fill="url(#lg-ds)" opacity="0.7"/>
+      </svg>
+      <div class="ds-joels">J O E L S</div>
+      <div class="ds-tagline">JOINT OPERATIONS ECONOMICS LOGISTICS SYSTEM</div>
+      <div class="ds-prompt">Select your department to enter</div>
+    </div>
+    <div class="dept-grid" id="dept-grid"></div>
+    <div class="ds-footer">632 PARAMETERS &nbsp;·&nbsp; 37 TECHNIQUES &nbsp;·&nbsp; 4 LAYERS &nbsp;·&nbsp; JOELS GPT</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LOGIN
+══════════════════════════════════════════ -->
+<div id="login" class="screen hidden">
+  <div class="sp-grid" style="opacity:0.08;"></div>
+  <div class="login-box fadescale">
+    <div class="login-logo">
+      <svg width="56" height="42" viewBox="0 0 170 122" style="margin-bottom:6px;">
+        <defs><linearGradient id="lg-login" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8a6f2e"/><stop offset="50%" stop-color="#e8c97a"/><stop offset="100%" stop-color="#8a6f2e"/></linearGradient></defs>
+        <text x="12" y="102" font-family="Cormorant Garamond,Georgia,serif" font-size="102" font-weight="600" fill="url(#lg-login)">J</text>
+        <path d="M26 64 L140 32 L144 37 L50 72 Z" fill="url(#lg-login)" opacity="0.9"/>
+        <path d="M140 32 L157 24 L144 37 Z" fill="#e8c97a"/>
+      </svg>
+      <div class="login-joels">J O E L S</div>
+    </div>
+    <div class="login-dept-bar" id="login-dept-bar">
+      <div class="ldb-icon" id="login-icon">✈</div>
+      <div>
+        <div class="ldb-name" id="login-dept-name">Flight Dispatch</div>
+        <div class="ldb-role" id="login-dept-role">FLIGHT DISPATCHER</div>
+      </div>
+    </div>
+    <div class="login-field">
+      <div class="lf-label">EMPLOYEE ID</div>
+      <input class="lf-input" id="login-id" type="text" placeholder="Enter your employee ID" autocomplete="off"/>
+    </div>
+    <div class="login-field">
+      <div class="lf-label">PASSWORD</div>
+      <input class="lf-input" id="login-pw" type="password" placeholder="Enter your password"/>
+    </div>
+    <button class="login-btn" id="login-btn">ACCESS JOELS</button>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-rule"></div>
+    <div class="login-help">Forgot credentials? Contact IT Operations</div>
+    <div class="login-back" id="login-back">← Back to departments</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     MAIN DASHBOARD
+══════════════════════════════════════════ -->
+<div id="dashboard" class="screen hidden">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <div>
+        <span class="sb-brand">JOELS</span>
+        <span class="sb-ver">v2</span>
+      </div>
+      <div class="sb-burger" id="sb-burger">
+        <div class="sb-line"></div>
+        <div class="sb-line"></div>
+        <div class="sb-line"></div>
+      </div>
+    </div>
+    <div class="sb-dept" id="sb-dept">
+      <div class="sb-dept-name" id="sb-dept-name">✈ Flight Dispatch</div>
+      <div class="sb-dept-role" id="sb-dept-role">Flight Dispatcher</div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-nav-lbl">NAVIGATION</div>
+      <div class="sb-item active" data-page="dashboard">Dashboard</div>
+      <div class="sb-item" data-page="flights">Flights</div>
+      <div class="sb-item" data-page="alerts">Alerts <span class="sb-badge" id="alert-badge" style="display:none;">0</span></div>
+      <div class="sb-item" data-page="query">Query</div>
+      <div class="sb-item" data-page="whatif">What-If</div>
+      <div class="sb-item" data-page="compute">Compute</div>
+      <div class="sb-item" data-page="reports">Reports</div>
+    </div>
+    <div class="sb-gpt">
+      <div class="gpt-w-top">
+        <div class="gpt-w-name">🤖 JOELS GPT</div>
+        <button class="gpt-w-btn" id="gpt-open-btn">↗ Open</button>
+      </div>
+      <div class="gpt-w-status">
+        <div class="gpt-w-dot pulse-dot"></div>
+        Ready
+      </div>
+    </div>
+    <div class="sb-domain">
+      <div class="sb-nav-lbl">DOMAIN</div>
+      <div class="sb-item" data-page="domain">My Domain</div>
+      <div class="sb-item" data-page="cross">Cross-Access</div>
+      <div class="sb-item" data-page="settings">Settings</div>
+    </div>
+    <div class="sb-session">
+      <div class="sb-nav-lbl">SESSION</div>
+      <div class="ss-name" id="ss-name">👤 User</div>
+      <div class="ss-id" id="ss-id">OCC-001</div>
+      <div style="font-size:9px;color:var(--t3);font-family:var(--fs);margin-top:1px;" id="ss-since">Since --:-- UTC</div>
+    </div>
+    <div class="sb-foot">
+      <div class="sf-online" id="sf-online" style="color:var(--t3);">● Checking...</div>
+      <div class="sf-time" id="sf-time">--:--:--</div>
+      <button class="sf-exit" id="sf-exit">← Change Profile</button>
+    </div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main-area">
+
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="tb-crumb">
+        <span class="acc" id="tb-dept-name" style="color:var(--g1);">✈ Dispatch</span>
+        <span style="color:var(--t3);">›</span>
+        <span id="tb-page-name">Dashboard</span>
+      </div>
+      <div class="tb-div"></div>
+      <div class="tb-search-wrap" style="position:relative;">
+        <span class="tb-search-icon">⌕</span>
+        <input type="text" id="search-input" placeholder="Search flights, alerts, parameters..."/>
+        <button class="tb-search-clear" id="search-clear" style="display:none;">×</button>
+        <div class="search-dropdown" id="search-dropdown" style="display:none;"></div>
+      </div>
+      <button class="tb-cat" id="tb-cat-btn">Category ▾</button>
+      <div class="tb-right">
+        <button class="tb-refresh" id="tb-refresh" title="Refresh">↺</button>
+        <div class="tb-bell-wrap" id="tb-bell-wrap">
+          <span class="tb-bell">🔔</span>
+          <div class="tb-bell-badge" id="tb-bell-badge" style="display:none;">0</div>
+        </div>
+        <div class="tb-avatar" id="tb-avatar">M</div>
+      </div>
+    </div>
+
+    <!-- PAGES -->
+    <div class="page" id="page-dashboard">
+      <div class="hs-strip" id="hs-strip">
+        <div class="hs-cell"><div class="hs-val" style="color:var(--g1);" id="hs-rev">--</div><div class="hs-lbl">FLEET REVENUE</div></div>
+        <div class="hs-cell"><div class="hs-val" id="hs-ebit">--</div><div class="hs-lbl">FLEET EBIT</div></div>
+        <div class="hs-cell"><div class="hs-val" style="color:#9b8ec4;" id="hs-lf">--</div><div class="hs-lbl">LOAD FACTOR</div></div>
+        <div class="hs-cell"><div class="hs-val" id="hs-profit">--</div><div class="hs-lbl">PROFITABLE</div></div>
+      </div>
+      <div class="dash-cols" style="flex:1;overflow:hidden;">
+        <!-- Flight list -->
+        <div class="dash-col" id="flight-list-col">
+          <div class="fl-header">
+            <button class="fl-filter active" data-filter="all">All</button>
+            <button class="fl-filter" data-filter="live">Live</button>
+            <button class="fl-filter" data-filter="disrupted">Disrupted</button>
+          </div>
+          <div id="flight-list-items"></div>
+        </div>
+        <!-- Ops hub -->
+        <div class="dash-col" id="ops-hub-col">
+          <div class="ops-section">
+            <div class="ops-title">KEY METRICS</div>
+            <div class="kpi-2" id="ops-kpis"></div>
+          </div>
+          <div class="ops-section">
+            <div class="ops-title">ACTIVE ISSUES</div>
+            <div id="ops-issues"></div>
+          </div>
+          <div class="ops-section">
+            <div class="ops-title">TODAY'S TASKS</div>
+            <div id="ops-tasks"></div>
+          </div>
+          <div class="impact-window" id="impact-window">
+            <div class="iw-title">⚡ OPERATIONAL & FINANCIAL IMPACT</div>
+            <div class="iw-grid" id="iw-grid">
+              <div style="color:var(--t3);font-size:10px;font-family:var(--fs);grid-column:1/-1;text-align:center;padding:10px;">Select a flight to see financial impact</div>
+            </div>
+          </div>
+        </div>
+        <!-- Results -->
+        <div class="dash-col" id="results-col">
+          <div class="results-col">
+            <div class="ops-title" style="margin-bottom:12px;">RESULTS</div>
+            <div id="result-cards">
+              <div class="results-empty">
+                <div class="re-icon">◈</div>
+                <div class="re-text">Click any flight or<br/>run a query to see<br/>results here</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-flights">
+      <div class="flights-page">
+        <div class="page-heading">Flights</div>
+        <div class="page-sub">All flights in the current dataset</div>
+        <div id="flights-table-wrap"></div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-alerts">
+      <div class="alerts-page">
+        <div class="page-heading">Alerts & Anomalies</div>
+        <div class="page-sub">Real-time flight-level risk monitoring</div>
+        <div class="alert-filters" id="alert-filters">
+          <button class="af-btn active" data-af="all">All</button>
+          <button class="af-btn crit" data-af="CRITICAL">Critical</button>
+          <button class="af-btn warn" data-af="WARN">Warning</button>
+          <button class="af-btn" data-af="INFO" style="border-color:var(--g1);color:var(--g1);background:var(--gg2);">Info</button>
+          <div style="margin-left:auto;font-size:9px;color:var(--t3);font-family:var(--fs);" id="alert-count-label"></div>
+        </div>
+        <div id="alerts-list"></div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-query">
+      <div class="query-page">
+        <div class="page-heading">Query</div>
+        <div class="page-sub">Search any parameter, feature, or flight data on demand</div>
+        <div class="query-bar-wrap" style="position:relative;">
+          <span class="query-si">⌕</span>
+          <input class="query-input-big" id="query-input" type="text" placeholder="Ask anything about your flights and operations..."/>
+          <select class="query-cat-select" id="query-cat">
+            <option value="">All Categories</option>
+            <option value="flight">Flight Operations</option>
+            <option value="fuel">Fuel & Performance</option>
+            <option value="revenue">Revenue & Yield</option>
+            <option value="finance">Finance & P&L</option>
+            <option value="network">Network & Delays</option>
+            <option value="crew">Crew & Rostering</option>
+            <option value="carbon">Carbon & CORSIA</option>
+          </select>
+          <button class="query-run-btn" id="query-run-btn">Search</button>
+        </div>
+        <div class="query-categories" id="query-cats"></div>
+        <div class="query-results-grid" id="query-results"></div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-whatif">
+      <div class="whatif-page">
+        <div class="wi-controls">
+          <div class="wi-ctrl-head"><div class="wi-ctrl-title">What-If Analysis</div></div>
+          <div class="wi-ctrl-body">
+            <div class="wi-field">
+              <div class="wi-label">BASE FLIGHT</div>
+              <select class="wi-select" id="wi-flight-select"><option value="">Select a flight...</option></select>
+            </div>
+            <div class="wi-label" style="margin-bottom:7px;">PRESET SCENARIOS</div>
+            <div class="wi-scenarios" id="wi-scenarios"></div>
+            <button class="wi-run-btn" id="wi-run-btn">⚡ Run Analysis</button>
+          </div>
+        </div>
+        <div class="wi-results" id="wi-results">
+          <div class="cp-result-empty">
+            <div class="re-icon">◈</div>
+            <div class="re-text">Select a flight and run<br/>scenario analysis</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-compute">
+      <div class="compute-page">
+        <div class="cp-form">
+          <div class="cp-form-head"><div class="cp-form-title">Custom Flight Compute</div></div>
+          <div class="cp-form-body" id="cp-form-body"></div>
+        </div>
+        <div class="cp-results" id="cp-results">
+          <div class="cp-result-empty">
+            <div class="re-icon">◈</div>
+            <div class="re-text">Build your flight and<br/>compute full P&L</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-reports">
+      <div class="reports-page">
+        <div class="page-heading">Reports</div>
+        <div class="page-sub">Fleet performance summaries and analysis</div>
+        <div class="reports-grid" id="reports-grid"></div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-domain">
+      <div style="padding:22px 24px;overflow-y:auto;">
+        <div class="page-heading">My Domain</div>
+        <div class="page-sub" id="domain-desc">Your data domain and permitted parameters</div>
+        <div id="domain-content"></div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-cross">
+      <div class="cross-domain">
+        <div class="cd-title">Cross-Domain Access</div>
+        <div class="cd-desc">Request access to data outside your department. Each department controls its own access code.</div>
+        <div class="cd-requests" id="cross-requests"></div>
+      </div>
+    </div>
+
+    <div class="page hidden" id="page-settings">
+      <div class="settings-page">
+        <div class="settings-nav">
+          <div class="sn-head">Settings</div>
+          <div class="sn-item active" data-setting="display">Display</div>
+          <div class="sn-item" data-setting="notifications">Notifications</div>
+          <div class="sn-item" data-setting="department">Department</div>
+          <div class="sn-item" data-setting="security">Security</div>
+          <div class="sn-item" data-setting="about">About</div>
+        </div>
+        <div class="settings-content" id="settings-content"></div>
+      </div>
+    </div>
+
+  </div><!-- end main-area -->
+</div><!-- end dashboard -->
+
+</div><!-- end app -->
+<script>
+/* ═══════════════════════════════════════════════════════
+   JOELS v2.0 — Complete Platform JavaScript
+═══════════════════════════════════════════════════════ */
+
+const API_BASE = 'http://127.0.0.1:8001';
+
+/* ── State ── */
+const STATE = {
+  currentDept: null,
+  currentPage: 'dashboard',
+  fleetData: null,
+  alertsData: null,
+  selectedFlight: null,
+  flightResults: {},
+  grantedAccess: new Set(),
+  pinRequest: null,
+  gptOpen: false,
+  resultCards: [],
+  flightFilter: 'all',
+  alertFilter: 'all',
+  searchIndex: [],
+  settingSection: 'display',
+  settings: { dimMode: false, fontSize: 'standard', numberFormat: 'USD', timeFormat: 'UTC', criticalPopup: true, alertSound: false, autoRefresh: '30s', timeout: '30min', showSession: true },
+  wiActiveScenarios: new Set(['Fuel +50%','Low Load 55%','Tech Delay 3hr','High Fare +20%','Full Load','Fuel -30%']),
+  wiResults: null,
+  cpForm: null,
+  queryResults: [],
+  online: null,
+};
+
+/* ── Department Config ── */
+const DEPTS = [
+  {id:'manager',       name:'Manager',             short:'MANAGER',   icon:'👔', accent:'#c9a84c', role:'Executive Manager',      creds:{id:'MGR-001',pw:'manager2024'},      pin:'0000'},
+  {id:'operations',    name:'Operations Control',   short:'OPS',       icon:'✈', accent:'#4a9eff', role:'Operations Controller',   creds:{id:'OCC-001',pw:'ops2024'},          pin:'1001'},
+  {id:'commercial',    name:'Commercial',           short:'COMMERCIAL',icon:'💼', accent:'#c47eb5', role:'Commercial Executive',    creds:{id:'OCC-002',pw:'commercial2024'},   pin:'2002'},
+  {id:'ground_control',name:'Ground Control',       short:'GROUND',    icon:'⛽', accent:'#38b89a', role:'Ground Control Manager',  creds:{id:'OCC-003',pw:'ground2024'},       pin:'3003'},
+  {id:'network',       name:'Network Control',      short:'NETWORK',   icon:'🌐', accent:'#5b8def', role:'Network Controller',      creds:{id:'OCC-004',pw:'network2024'},      pin:'4004'},
+  {id:'customer',      name:'Customer Service',     short:'CUSTOMER',  icon:'🎧', accent:'#d4874a', role:'Customer Service Mgr',    creds:{id:'OCC-005',pw:'customer2024'},     pin:'5005'},
+  {id:'meteo',         name:'Meteorology',          short:'METEO',     icon:'🌩', accent:'#7ec8d4', role:'Meteorologist',           creds:{id:'OCC-006',pw:'meteo2024'},        pin:'6006'},
+];
+
+const CROSS_DOMAIN = {
+  manager:       [{id:'operations',label:'Ops Data'},{id:'commercial',label:'P&L Data'},{id:'ground_control',label:'Ground & Fuel'},{id:'network',label:'Network'},{id:'customer',label:'EU261'},{id:'meteo',label:'Weather'}],
+  operations:    [{id:'commercial',label:'Financial P&L'},{id:'network',label:'Network Impact'},{id:'ground_control',label:'Fuel & Ground'}],
+  commercial:    [{id:'operations',label:'Ops Costs'},{id:'ground_control',label:'Fuel Costs'},{id:'network',label:'Route P&L'}],
+  ground_control:[{id:'commercial',label:'Cost P&L'},{id:'operations',label:'Flight Schedule'}],
+  network:       [{id:'commercial',label:'Route P&L'},{id:'customer',label:'EU261 Exposure'}],
+  customer:      [{id:'network',label:'Delay Data'},{id:'commercial',label:'Compensation Budget'}],
+  meteo:         [{id:'operations',label:'Flight Operations'},{id:'ground_control',label:'Fuel Impact'}],
+};
+
+const DEPT_TASKS = {
+  dispatch: ['CG check required → LO078','Delay report due → LO045','Fuel variance review → LO056'],
+  crew:     ['FTL review for next rotation','Standby crew briefing 16:00','Positioning approval LO034'],
+  fuel:     ['Tankering decision LO023 pre-dep','Hedge book review end of day','CORSIA monthly report due'],
+  revenue:  ['Load factor review WAW-BCN','Fare class rebalance LO045','Overbooking approval needed'],
+  network:  ['EU261 filing deadline LO045','Slot recovery LO089','Delay chain assessment'],
+  finance:  ['Monthly EBIT sign-off','CASK variance report','Fuel hedge P&L reconciliation'],
+  ground:   ['De-icing check pre-dawn ops','Cargo manifests LO067','Gate conflict LO103/LO104'],
+  customer: ['EU261 letters for LO045','Compensation approval $4,200','Disruption comms update'],
+  meteo:    ['WX briefing 06:00 UTC','Force majeure review LO045','Fuel burn deviation report'],
+};
+
+/* ── Formatters ── */
+const usd = v => v==null?'--':'$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:0});
+const pct = v => v==null?'--':Number(v).toFixed(1)+'%';
+const rask = v => v==null?'--':Number(v).toFixed(5);
+const kg = v => v==null?'--':Number(v).toLocaleString()+' kg';
+const getDept = () => DEPTS.find(d=>d.id===STATE.currentDept)||DEPTS[0];
+
+/* ── API ── */
+const apiFetch = async (path,opts={}) => {
+  const r = await fetch(API_BASE+path,{headers:{'Content-Type':'application/json'},...opts});
+  if(!r.ok) throw new Error(r.status+' '+r.statusText);
+  return r.json();
+};
+const API = {
+  health:    ()  => apiFetch('/api/v2/health'),
+  fleet:     ()  => apiFetch('/api/v2/fleet/summary'),
+  alerts:    ()  => apiFetch('/api/v2/alerts'),
+  flightPnL: (b) => apiFetch('/api/v2/flight/pnl',{method:'POST',body:JSON.stringify(b)}),
+  whatIf:    (b) => apiFetch('/api/v2/flight/what-if',{method:'POST',body:JSON.stringify(b)}),
+  batch:     (b) => apiFetch('/api/v2/batch/pnl',{method:'POST',body:JSON.stringify(b)}),
+};
+
+/* ── Demo Flights ── */
+const DEMO_FLIGHTS = [
+  {flight_number:'LO001',origin:'WAW',destination:'LHR',aircraft_type:'B737-800',distance_km:1450,pax_boarded:155,pax_capacity:189,avg_fare_usd:185,fuel_burnt_kg:10800,fuel_price_usd_per_kg:0.82,delay_minutes:0,delay_cause:'NONE',status:'live'},
+  {flight_number:'LO007',origin:'WAW',destination:'CDG',aircraft_type:'A320-200',distance_km:1380,pax_boarded:162,pax_capacity:180,avg_fare_usd:172,fuel_burnt_kg:10200,fuel_price_usd_per_kg:0.82,delay_minutes:0,delay_cause:'NONE',status:'live'},
+  {flight_number:'LO023',origin:'WAW',destination:'BCN',aircraft_type:'B737-800',distance_km:1870,pax_boarded:130,pax_capacity:189,avg_fare_usd:165,fuel_burnt_kg:12400,fuel_price_usd_per_kg:0.85,delay_minutes:15,delay_cause:'ATC',status:'live'},
+  {flight_number:'LO045',origin:'CDG',destination:'NRT',aircraft_type:'B777-300ER',distance_km:9720,pax_boarded:280,pax_capacity:396,avg_fare_usd:420,fuel_burnt_kg:68000,fuel_price_usd_per_kg:0.88,delay_minutes:47,delay_cause:'TECH',status:'live'},
+  {flight_number:'LO056',origin:'WAW',destination:'FCO',aircraft_type:'B737-800',distance_km:1690,pax_boarded:110,pax_capacity:189,avg_fare_usd:148,fuel_burnt_kg:11200,fuel_price_usd_per_kg:0.92,delay_minutes:0,delay_cause:'NONE',status:'live'},
+  {flight_number:'LO067',origin:'LHR',destination:'WAW',aircraft_type:'A320-200',distance_km:1450,pax_boarded:0,pax_capacity:180,avg_fare_usd:175,fuel_burnt_kg:0,fuel_price_usd_per_kg:0.82,delay_minutes:0,delay_cause:'NONE',status:'scheduled'},
+  {flight_number:'LO078',origin:'WAW',destination:'DXB',aircraft_type:'B777-300ER',distance_km:4830,pax_boarded:0,pax_capacity:396,avg_fare_usd:380,fuel_burnt_kg:0,fuel_price_usd_per_kg:0.88,delay_minutes:0,delay_cause:'NONE',status:'scheduled'},
+  {flight_number:'LO091',origin:'BCN',destination:'WAW',aircraft_type:'B737-800',distance_km:1870,pax_boarded:0,pax_capacity:189,avg_fare_usd:162,fuel_burnt_kg:0,fuel_price_usd_per_kg:0.85,delay_minutes:0,delay_cause:'NONE',status:'scheduled'},
+  {flight_number:'LO103',origin:'WAW',destination:'JFK',aircraft_type:'B777-300ER',distance_km:7290,pax_boarded:0,pax_capacity:396,avg_fare_usd:560,fuel_burnt_kg:0,fuel_price_usd_per_kg:0.88,delay_minutes:0,delay_cause:'NONE',status:'scheduled'},
+];
+
+/* ── Utility: get flight color ── */
+function flightColor(flight, result) {
+  if(flight.status==='scheduled') return 'var(--t3)';
+  if(!result) return 'var(--green)';
+  const k = result.kpis;
+  if(!k) return 'var(--green)';
+  if(k.ebit_usd < 0) return 'var(--red)';
+  if(k.actual_lf_pct < k.breakeven_lf_pct || flight.delay_minutes >= 30) return 'var(--amber)';
+  return 'var(--green)';
+}
+
+function flightStatus(flight) {
+  if(flight.status==='scheduled') return {label:'SCHED',color:'var(--t3)'};
+  if(flight.delay_minutes>=60) return {label:'DELAYED',color:'var(--red)'};
+  if(flight.delay_minutes>=15) return {label:'LATE',color:'var(--amber)'};
+  return {label:'LIVE',color:'var(--green)'};
+}
+
+/* ═══════════════════════════════════════════
+   SPLASH
+═══════════════════════════════════════════ */
+const splashMessages = ['INITIALISING JOELS v2.0...','LOADING FLIGHT ENGINE...','CONNECTING TO P&L CORE...','LOADING 632 PARAMETERS...','VERIFYING DEPARTMENT PROFILES...','JOELS READY.'];
+let msgIdx = 0;
+const msgEl = document.getElementById('sp-msg');
+const msgInterval = setInterval(()=>{
+  msgIdx++;
+  if(msgIdx < splashMessages.length) msgEl.textContent = splashMessages[msgIdx];
+  else clearInterval(msgInterval);
+},400);
+
+setTimeout(()=>showScreen('dept-select'), 3800);
+
+/* ═══════════════════════════════════════════
+   SCREEN MANAGEMENT
+═══════════════════════════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.toggle('hidden', s.id!==id);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   DEPARTMENT SELECTION
+═══════════════════════════════════════════ */
+const deptGrid = document.getElementById('dept-grid');
+DEPTS.forEach(d=>{
+  const card = document.createElement('div');
+  card.className='dept-card';
+  card.innerHTML=`<div class="dc-glow"></div><div class="dc-icon">${d.icon}</div><div class="dc-name">${d.name}</div><div class="dc-line"></div><div class="dc-enter">ENTER →</div>`;
+  card.addEventListener('mouseenter',()=>card.style.setProperty('--acc',d.accent));
+  card.addEventListener('click',()=>openLogin(d));
+  deptGrid.appendChild(card);
+});
+
+function openLogin(dept) {
+  STATE.currentDept = dept.id;
+  const ac = dept.accent;
+  document.getElementById('login-icon').textContent = dept.icon;
+  document.getElementById('login-dept-name').textContent = dept.name;
+  document.getElementById('login-dept-name').style.color = ac;
+  document.getElementById('login-dept-role').textContent = dept.role.toUpperCase();
+  document.getElementById('login-dept-bar').style.borderTopColor = ac;
+  document.getElementById('login-btn').style.background = `linear-gradient(135deg,${dept.accent}88,${ac})`;
+  document.getElementById('login-id').value='';
+  document.getElementById('login-pw').value='';
+  document.getElementById('login-err').textContent='';
+  showScreen('login');
+}
+
+document.getElementById('login-back').addEventListener('click',()=>showScreen('dept-select'));
+
+document.getElementById('login-btn').addEventListener('click', doLogin);
+document.getElementById('login-pw').addEventListener('keydown',e=>{ if(e.key==='Enter') doLogin(); });
+
+function doLogin() {
+  const dept = getDept();
+  const id = document.getElementById('login-id').value.trim();
+  const pw = document.getElementById('login-pw').value.trim();
+  const errEl = document.getElementById('login-err');
+  if(!id||!pw){ errEl.textContent='Please enter your Employee ID and password.'; return; }
+  if(id===dept.creds.id && pw===dept.creds.pw) {
+    errEl.textContent='';
+    initDashboard();
+    showScreen('dashboard');
+  } else {
+    errEl.textContent='Incorrect credentials. Please try again.';
+    const box = document.querySelector('.login-box');
+    box.classList.add('shake');
+    setTimeout(()=>box.classList.remove('shake'),500);
+    document.getElementById('login-pw').value='';
+  }
+}
+
+/* ═══════════════════════════════════════════
+   DASHBOARD INIT
+═══════════════════════════════════════════ */
+function initDashboard() {
+  const dept = getDept();
+  const ac = dept.accent;
+
+  // Apply accent color CSS variable
+  document.documentElement.style.setProperty('--dept-ac', ac);
+
+  // Sidebar
+  document.getElementById('sb-dept-name').textContent = dept.icon+' '+dept.name;
+  document.getElementById('sb-dept-name').style.color = ac;
+  document.getElementById('sb-dept-role').textContent = dept.role;
+  document.getElementById('tb-dept-name').textContent = dept.icon+' '+dept.short;
+  document.getElementById('tb-dept-name').style.color = ac;
+
+  // Session
+  const sid = 'OCC-'+Math.floor(100+Math.random()*900);
+  document.getElementById('ss-name').textContent = '👤 '+['M. Al-Rashidi','J. Kowalski','A. Schmidt','S. Chen','P. Novak','R. Hassan'][Math.floor(Math.random()*6)];
+  document.getElementById('ss-id').textContent = dept.creds.id;
+  const now = new Date();
+  document.getElementById('ss-since').textContent = 'Since '+now.getUTCHours().toString().padStart(2,'0')+':'+now.getUTCMinutes().toString().padStart(2,'0')+' UTC';
+  document.getElementById('tb-avatar').textContent = dept.name[0];
+
+  // Active sidebar item colors
+  document.querySelectorAll('.sb-item.active').forEach(el=>{
+    el.style.color = ac;
+    el.style.background = ac+'15';
+    el.style.borderLeftColor = ac;
+  });
+
+  // GPT widget border
+  document.querySelector('.sb-gpt').style.borderColor = ac+'44';
+  document.querySelector('.gpt-w-name').style.color = ac;
+  document.querySelector('.gpt-w-btn').style.background = ac;
+
+  // Build compute form
+  buildComputeForm();
+  buildWhatIfScenarios();
+  buildQueryCategories();
+  buildSettingsContent('display');
+  buildDomainPage();
+  buildCrossAccess();
+  buildReports();
+
+  // Load data
+  loadFleetData();
+  loadAlertsData();
+
+  // Clock
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // API health check
+  checkAPI();
+  setInterval(checkAPI, 15000);
+}
+
+function updateClock() {
+  const now = new Date();
+  const t = now.getUTCHours().toString().padStart(2,'0')+':'+now.getUTCMinutes().toString().padStart(2,'0')+':'+now.getUTCSeconds().toString().padStart(2,'0');
+  document.getElementById('sf-time').textContent = t;
+}
+
+async function checkAPI() {
+  try {
+    await API.health();
+    STATE.online = true;
+    document.getElementById('sf-online').textContent = '● API Online';
+    document.getElementById('sf-online').style.color = 'var(--green)';
+  } catch(e) {
+    STATE.online = false;
+    document.getElementById('sf-online').textContent = '● API Offline';
+    document.getElementById('sf-online').style.color = 'var(--red)';
+  }
+}
+
+/* ═══════════════════════════════════════════
+   DATA LOADING
+═══════════════════════════════════════════ */
+async function loadFleetData() {
+  try {
+    STATE.fleetData = await API.fleet();
+    renderHeadlineStrip();
+    renderOpsHub();
+    renderFlightList();
+    buildSearchIndex();
+    populateWhatIfFlights();
+  } catch(e) {
+    renderFlightList();
+    renderOpsHubOffline();
+  }
+}
+
+async function loadAlertsData() {
+  try {
+    STATE.alertsData = await API.alerts();
+    updateAlertBadge();
+    renderAlerts();
+    buildSearchIndex();
+  } catch(e) {}
+}
+
+/* ═══════════════════════════════════════════
+   HEADLINE STRIP
+═══════════════════════════════════════════ */
+function renderHeadlineStrip() {
+  const k = STATE.fleetData && STATE.fleetData.fleet_kpis;
+  if(!k) return;
+  const profitColor = k.profitable_pct > 80 ? 'var(--green)' : 'var(--amber)';
+  document.getElementById('hs-rev').textContent = usd(k.total_revenue_usd);
+  const ebitEl = document.getElementById('hs-ebit');
+  ebitEl.textContent = usd(k.total_ebit_usd);
+  ebitEl.style.color = k.total_ebit_usd >= 0 ? 'var(--green)' : 'var(--red)';
+  document.getElementById('hs-lf').textContent = pct(k.avg_load_factor_pct);
+  const profEl = document.getElementById('hs-profit');
+  profEl.textContent = pct(k.profitable_pct);
+  profEl.style.color = profitColor;
+}
+
+/* ═══════════════════════════════════════════
+   FLIGHT LIST
+═══════════════════════════════════════════ */
+function renderFlightList() {
+  const container = document.getElementById('flight-list-items');
+  container.innerHTML = '';
+  const filter = STATE.flightFilter;
+  const live = DEMO_FLIGHTS.filter(f=>f.status==='live');
+  const sched = DEMO_FLIGHTS.filter(f=>f.status==='scheduled');
+
+  let toShow = DEMO_FLIGHTS;
+  if(filter==='live') toShow = live;
+  if(filter==='disrupted') toShow = DEMO_FLIGHTS.filter(f=>f.status==='live'&&f.delay_minutes>=15);
+
+  // Live section
+  const liveFiltered = toShow.filter(f=>f.status==='live');
+  liveFiltered.forEach(f=>container.appendChild(makeFlightRow(f)));
+
+  // Separator
+  if(liveFiltered.length && toShow.filter(f=>f.status==='scheduled').length) {
+    const sep = document.createElement('div');
+    sep.className='fl-sep';
+    container.appendChild(sep);
+  }
+
+  // Scheduled
+  toShow.filter(f=>f.status==='scheduled').forEach(f=>container.appendChild(makeFlightRow(f)));
+}
+
+function makeFlightRow(f) {
+  const result = STATE.flightResults[f.flight_number];
+  const color = flightColor(f, result);
+  const st = flightStatus(f);
+  const row = document.createElement('div');
+  row.className = 'fl-row'+(STATE.selectedFlight===f.flight_number?' sel':'');
+  row.innerHTML=`
+    <div class="fl-dot" style="background:${color};"></div>
+    <div class="fl-num">${f.flight_number}</div>
+    <div class="fl-route">${f.origin}→${f.destination}</div>
+    <div class="fl-st" style="color:${st.color};">${st.label}</div>
+  `;
+  row.addEventListener('click',()=>selectFlight(f.flight_number));
+  return row;
+}
+
+// Flight list filter buttons
+document.querySelectorAll('.fl-filter').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    STATE.flightFilter = btn.dataset.filter;
+    document.querySelectorAll('.fl-filter').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    renderFlightList();
+  });
+});
+
+/* ═══════════════════════════════════════════
+   SELECT FLIGHT → COMPUTE P&L
+═══════════════════════════════════════════ */
+async function selectFlight(flightNumber) {
+  STATE.selectedFlight = flightNumber;
+  renderFlightList();
+
+  const f = DEMO_FLIGHTS.find(x=>x.flight_number===flightNumber);
+  if(!f || f.status==='scheduled') return;
+
+  // Check cache
+  if(STATE.flightResults[flightNumber]) {
+    renderImpactWindow(STATE.flightResults[flightNumber]);
+    addResultCard(flightNumber, STATE.flightResults[flightNumber]);
+    return;
+  }
+
+  // Compute
+  try {
+    const payload = {
+      flight_number:f.flight_number, aircraft_type:f.aircraft_type,
+      origin:f.origin, destination:f.destination, distance_km:f.distance_km,
+      is_international:true, block_time_hr:f.distance_km/750,
+      flight_time_hr:f.distance_km/800, pax_boarded:f.pax_boarded,
+      pax_capacity:f.pax_capacity, cargo_kg:2500,
+      fare_class_mix:{Y:Math.floor(f.pax_boarded*0.5),M:Math.floor(f.pax_boarded*0.25),H:Math.floor(f.pax_boarded*0.15),Q:Math.floor(f.pax_boarded*0.1)},
+      avg_fare_usd:f.avg_fare_usd, ancillary_usd:f.pax_boarded*27,
+      fuel_uplift_kg:f.fuel_burnt_kg*1.1, fuel_burnt_kg:f.fuel_burnt_kg,
+      fuel_price_usd_per_kg:f.fuel_price_usd_per_kg,
+      dest_fuel_price_usd_per_kg:f.fuel_price_usd_per_kg*1.1,
+      delay_minutes:f.delay_minutes, delay_cause:f.delay_cause,
+      cg_pct_mac:0.26, doi:52, airframe_flight_hours:18500, airframe_cycles:14200,
+      region:'EUROPE', airline:'FlightCo',
+    };
+    const result = await API.flightPnL(payload);
+    STATE.flightResults[flightNumber] = result;
+    renderFlightList();
+    renderImpactWindow(result);
+    addResultCard(flightNumber, result);
+    renderOpsHub();
+  } catch(e) {
+    console.warn('Flight P&L fetch failed:', e.message);
+  }
+}
+
+/* ═══════════════════════════════════════════
+   OPS HUB
+═══════════════════════════════════════════ */
+function renderOpsHub() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const k = STATE.fleetData && STATE.fleetData.fleet_kpis;
+
+  // KPIs
+  const kpisEl = document.getElementById('ops-kpis');
+  kpisEl.innerHTML='';
+  const kpis = k ? [
+    {label:'AVG RASK',val:rask(k.avg_rask),color:ac},
+    {label:'AVG CASK',val:rask(k.avg_cask),color:'var(--amber)'},
+    {label:'AVG MARGIN',val:pct(k.avg_ebit_margin_pct),color:k.avg_ebit_margin_pct>0?'var(--green)':'var(--red)'},
+    {label:'PROFITABLE',val:pct(k.profitable_pct),color:k.profitable_pct>80?'var(--green)':'var(--amber)'},
+  ] : [
+    {label:'AVG RASK',val:'--',color:ac},
+    {label:'AVG CASK',val:'--',color:'var(--amber)'},
+    {label:'AVG MARGIN',val:'--',color:'var(--t3)'},
+    {label:'PROFITABLE',val:'--',color:'var(--t3)'},
+  ];
+  kpis.forEach(kpi=>{
+    const box=document.createElement('div');
+    box.className='kpi-box';
+    box.innerHTML=`<div class="kv" style="color:${kpi.color};">${kpi.val}</div><div class="kl">${kpi.label}</div>`;
+    kpisEl.appendChild(box);
+  });
+
+  // Issues
+  const issuesEl = document.getElementById('ops-issues');
+  const fleetData = STATE.fleetData;
+  issuesEl.innerHTML='';
+  const issues = [];
+  if(fleetData) {
+    (fleetData.loss_making||[]).forEach(f=>issues.push({dot:'var(--red)',flight:f.flight_number,text:'Loss-making flight'}));
+  }
+  DEMO_FLIGHTS.filter(f=>f.delay_minutes>=45).forEach(f=>issues.push({dot:'var(--red)',flight:f.flight_number,text:'EU261 liability open'}));
+  DEMO_FLIGHTS.filter(f=>f.delay_minutes>=15&&f.delay_minutes<45).forEach(f=>issues.push({dot:'var(--amber)',flight:f.flight_number,text:'Delay — attention needed'}));
+  if(!issues.length) issues.push({dot:'var(--green)',flight:'',text:'No active issues detected'});
+
+  issues.slice(0,5).forEach(item=>{
+    const row=document.createElement('div');
+    row.className='issue-row';
+    row.innerHTML=`<div class="i-dot" style="background:${item.dot};"></div>${item.flight?`<span class="i-flight">${item.flight}</span>`:''}<span class="i-text">${item.text}</span>`;
+    if(item.flight) row.addEventListener('click',()=>selectFlight(item.flight));
+    issuesEl.appendChild(row);
+  });
+
+  // Tasks
+  const tasksEl = document.getElementById('ops-tasks');
+  tasksEl.innerHTML='';
+  (DEPT_TASKS[STATE.currentDept]||[]).forEach(task=>{
+    const parts = task.split('→');
+    const row=document.createElement('div');
+    row.className='task-row';
+    row.innerHTML=`<span class="t-arrow" style="color:${ac};">→</span><span class="t-text">${parts[0].trim()}</span>${parts[1]?`<span class="t-flight">${parts[1].trim()}</span>`:''}`;
+    tasksEl.appendChild(row);
+  });
+}
+
+function renderOpsHubOffline() {
+  renderOpsHub();
+}
+
+/* ═══════════════════════════════════════════
+   IMPACT WINDOW
+═══════════════════════════════════════════ */
+function renderImpactWindow(result) {
+  const dept = getDept();
+  const ac = dept.accent;
+  const c = result.costs, k = result.kpis, r = result.revenue||{};
+  document.querySelector('.iw-title').style.color = ac;
+
+  const impacts = {
+    dispatch: [{l:'EBIT',v:usd(k.ebit_usd),c:k.ebit_usd>=0?'var(--green)':'var(--red)',n:'Net flight result'},{l:'TOTAL COST',v:usd(c.total_cost_usd),c:'var(--amber)',n:'Your ops decisions drive this'},{l:'CASK',v:rask(k.cask_usd),c:ac,n:'Cost efficiency metric'},{l:'DELAY COST',v:usd((c.eu261_liability_usd||0)+(c.delay_propagation_usd||0)),c:(c.eu261_liability_usd||0)>0?'var(--red)':'var(--green)',n:'EU261 + propagation'}],
+    crew:     [{l:'CREW COST',v:usd(c.crew_cost_usd),c:ac,n:'Flight deck + cabin'},{l:'% OF COST',v:c.total_cost_usd>0?pct(c.crew_cost_usd/c.total_cost_usd*100):'--',c:'var(--amber)',n:'Crew cost share'},{l:'EBIT IMPACT',v:usd(-c.crew_cost_usd),c:'var(--red)',n:'Direct cost to EBIT'},{l:'EU261',v:usd(c.eu261_liability_usd),c:c.eu261_liability_usd>0?'var(--red)':'var(--green)',n:'Delay liability'}],
+    fuel:     [{l:'FUEL COST NET',v:usd(Math.max(0,(c.fuel_cost_usd||0)-(c.fuel_hedge_saving_usd||0))),c:ac,n:'After hedge savings'},{l:'% OF CASK',v:c.total_cost_usd>0?pct(c.fuel_cost_usd/c.total_cost_usd*100):'--',c:'var(--amber)',n:'Fuel share of total cost'},{l:'CARBON COST',v:usd(c.carbon_cost_usd),c:'var(--green)',n:'EU-ETS / CORSIA'},{l:'EBIT',v:usd(k.ebit_usd),c:k.ebit_usd>=0?'var(--green)':'var(--red)',n:'Net margin'}],
+    revenue:  [{l:'TOTAL REVENUE',v:usd(r.total_revenue_usd),c:ac,n:'Pax + cargo + ancillary'},{l:'EBIT MARGIN',v:pct(k.ebit_margin_pct),c:k.ebit_margin_pct>0?'var(--green)':'var(--red)',n:'Revenue efficiency'},{l:'RASK',v:rask(k.rask_usd),c:ac,n:'Revenue per ASK'},{l:'BEP LOAD',v:pct(k.breakeven_lf_pct),c:'var(--amber)',n:'Min LF to break even'}],
+    network:  [{l:'EU261 LIABILITY',v:usd(c.eu261_liability_usd),c:c.eu261_liability_usd>0?'var(--red)':'var(--green)',n:'Passenger compensation'},{l:'DELAY PROP',v:usd(c.delay_propagation_usd),c:c.delay_propagation_usd>0?'var(--amber)':'var(--green)',n:'Reactionary chain cost'},{l:'TOTAL DISRUPT',v:usd((c.eu261_liability_usd||0)+(c.delay_propagation_usd||0)),c:'var(--red)',n:'Combined disruption cost'},{l:'EBIT',v:usd(k.ebit_usd),c:k.ebit_usd>=0?'var(--green)':'var(--red)',n:'Net flight result'}],
+    finance:  [{l:'EBIT',v:usd(k.ebit_usd),c:k.ebit_usd>=0?'var(--green)':'var(--red)',n:'Earnings before I&T'},{l:'EBIT MARGIN',v:pct(k.ebit_margin_pct),c:k.ebit_margin_pct>0?'var(--green)':'var(--red)',n:'Profitability ratio'},{l:'RASK',v:rask(k.rask_usd),c:ac,n:'Revenue per ASK'},{l:'REVENUE',v:usd(r.total_revenue_usd),c:ac,n:'Gross flight revenue'}],
+    ground:   [{l:'GROUND HANDLING',v:usd(c.ground_handling_usd),c:ac,n:'Ramp + pax services'},{l:'LANDING FEES',v:usd(c.landing_fees_usd),c:ac,n:'Airport charges'},{l:'CATERING',v:usd(c.catering_usd),c:'var(--green)',n:'Meal services'},{l:'GROUND %',v:c.total_cost_usd>0?pct((c.ground_handling_usd+c.landing_fees_usd)/c.total_cost_usd*100):'--',c:'var(--amber)',n:'Share of total cost'}],
+    customer: [{l:'EU261 LIABILITY',v:usd(c.eu261_liability_usd),c:c.eu261_liability_usd>0?'var(--red)':'var(--green)',n:'Compensation owed'},{l:'DUTY OF CARE',v:usd((c.eu261_liability_usd||0)*0.15),c:'var(--amber)',n:'Meals/hotel estimate'},{l:'EBIT IMPACT',v:usd(k.ebit_usd),c:k.ebit_usd>=0?'var(--green)':'var(--red)',n:'Net after disruption'},{l:'PAX AFFECTED',v:(result.kpis?''+Math.round(k.actual_lf_pct/100*(189)):'--')+' pax',c:ac,n:'Potentially exposed'}],
+    meteo:    [{l:'WX DELAY COST',v:usd(c.delay_propagation_usd),c:ac,n:'Force majeure chain'},{l:'FUEL BURN',v:kg(result.inputs?result.inputs.fuel_burnt_kg:10800),c:'var(--amber)',n:'Actual burn this sector'},{l:'CARBON COST',v:usd(c.carbon_cost_usd),c:'var(--green)',n:'Emissions cost'},{l:'EU261 STATUS',v:c.eu261_liability_usd>0?usd(c.eu261_liability_usd):'EXEMPT',c:'var(--green)',n:'Force majeure status'}],
+  };
+  const rows = impacts[STATE.currentDept]||impacts.dispatch;
+  const grid = document.getElementById('iw-grid');
+  grid.innerHTML='';
+  rows.forEach(({l,v,c,n})=>{
+    const kpi=document.createElement('div');
+    kpi.className='iw-kpi';
+    kpi.innerHTML=`<div class="iw-val" style="color:${c};">${v}</div><div class="iw-label">${l}</div><div class="iw-note">${n}</div>`;
+    grid.appendChild(kpi);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   RESULT CARDS
+═══════════════════════════════════════════ */
+function addResultCard(flightNumber, result) {
+  const k = result.kpis, c = result.costs, r = result.revenue||{};
+  const dept = getDept();
+  const container = document.getElementById('result-cards');
+
+  // Remove empty state
+  const empty = container.querySelector('.results-empty');
+  if(empty) empty.remove();
+
+  // Remove old card for same flight
+  const old = container.querySelector(`[data-flight="${flightNumber}"]`);
+  if(old) old.remove();
+
+  // Limit to 3
+  while(container.children.length>=3) {
+    const unpinned = Array.from(container.children).find(c=>!c.dataset.pinned);
+    if(unpinned) unpinned.remove(); else break;
+  }
+
+  const card = document.createElement('div');
+  card.className='result-card';
+  card.dataset.flight = flightNumber;
+  const ac = dept.accent;
+  card.style.borderTopColor = ac;
+
+  card.innerHTML=`
+    <div class="rc-head">
+      <div class="rc-title" style="color:${ac};">${flightNumber} — P&L Summary</div>
+      <div class="rc-acts">
+        <span class="rc-pin" title="Pin">📌</span>
+        <span class="rc-close">×</span>
+      </div>
+    </div>
+    <div class="rc-body">
+      <div class="rc-kpis">
+        <div class="rck"><div class="rckv" style="color:${k.ebit_usd>=0?'var(--green)':'var(--red)'};">${usd(k.ebit_usd)}</div><div class="rckl">EBIT</div></div>
+        <div class="rck"><div class="rckv" style="color:${ac};">${pct(k.ebit_margin_pct)}</div><div class="rckl">MARGIN</div></div>
+        <div class="rck"><div class="rckv" style="color:var(--amber);">${usd(c.total_cost_usd)}</div><div class="rckl">COST</div></div>
+      </div>
+      <div class="rc-meta">
+        <span>RASK ${rask(k.rask_usd)}</span>
+        <span>·</span>
+        <span>LF ${pct(k.actual_lf_pct)}</span>
+        <span>·</span>
+        <span style="color:${k.actual_lf_pct>k.breakeven_lf_pct?'var(--green)':'var(--red)'}">BEP ${pct(k.breakeven_lf_pct)} ${k.actual_lf_pct>k.breakeven_lf_pct?'✓':'✗'}</span>
+      </div>
+      ${result.alerts&&result.alerts.length?`<div style="margin-top:8px;">${result.alerts.slice(0,2).map(a=>`<div style="padding:4px 7px;border-radius:3px;font-size:9px;margin-bottom:3px;background:${a.includes('LOSS')?'var(--red-d)':'var(--amber-d)'};color:${a.includes('LOSS')?'var(--red)':'var(--amber)'};border-left:2px solid ${a.includes('LOSS')?'var(--red)':'var(--amber)'};">${a}</div>`).join('')}</div>`:''}
+    </div>
+  `;
+  card.querySelector('.rc-close').addEventListener('click',()=>{
+    card.remove();
+    if(!document.getElementById('result-cards').children.length) {
+      document.getElementById('result-cards').innerHTML=`<div class="results-empty"><div class="re-icon">◈</div><div class="re-text">Click any flight or<br/>run a query to see<br/>results here</div></div>`;
+    }
+  });
+  card.querySelector('.rc-pin').addEventListener('click',function(){
+    card.dataset.pinned = card.dataset.pinned?'':'1';
+    this.style.opacity = card.dataset.pinned?'1':'0.5';
+  });
+  card.addEventListener('click',e=>{
+    if(e.target.classList.contains('rc-close')||e.target.classList.contains('rc-pin')) return;
+    showFlightPopup(flightNumber, result);
+  });
+  container.insertBefore(card, container.firstChild);
+}
+
+/* ═══════════════════════════════════════════
+   FLIGHT POPUP
+═══════════════════════════════════════════ */
+function showFlightPopup(flightNumber, result) {
+  const f = DEMO_FLIGHTS.find(x=>x.flight_number===flightNumber);
+  const k = result&&result.kpis, c = result&&result.costs, r = result&&result.revenue||{};
+  const st = flightStatus(f||{});
+  const dept = getDept();
+  const ac = dept.accent;
+  const progress = f&&f.status==='live'? Math.floor(30+Math.random()*50) : 0;
+
+  const overlay = document.createElement('div');
+  overlay.className='popup-overlay';
+  overlay.innerHTML=`
+    <div class="flight-popup">
+      <div class="fp-head">
+        <div class="fp-id">
+          <div class="fp-live-dot" style="background:${st.color};"></div>
+          <div>
+            <div style="display:flex;align-items:baseline;gap:10px;">
+              <div class="fp-number" style="color:${ac};">${flightNumber}</div>
+              <div class="fp-route-text">${f?f.origin+' → '+f.destination:'--'}</div>
+              <div class="fp-badge ${f&&f.status==='scheduled'?'sched':''}">${st.label}</div>
+            </div>
+            <div class="fp-sub-text">${f?f.aircraft_type:''} · Dep ${f?Math.floor(12+Math.random()*8).toString().padStart(2,'0')+':'+Math.floor(10+Math.random()*50).toString().padStart(2,'0')+' UTC':'--'} · Block ${f?Math.round(f.distance_km/750*10)/10:'--'}h</div>
+          </div>
+        </div>
+        <div class="fp-close-btn">×</div>
+      </div>
+      ${f&&f.status==='live'?`
+      <div class="fp-prog">
+        <div class="fp-prog-labels"><span>Departed</span><span>En route</span><span>Est arrival</span></div>
+        <div class="fp-prog-bar"><div class="fp-prog-fill" style="width:${progress}%;"></div></div>
+      </div>`:''}
+      <div class="fp-cols">
+        <div class="fp-col">
+          <div class="fp-col-title">FINANCIALS</div>
+          ${k?`
+          <div class="fp-data-row"><span class="fdr-l">EBIT</span><span class="fdr-v" style="color:${k.ebit_usd>=0?'var(--green)':'var(--red)'};">${usd(k.ebit_usd)}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">Margin</span><span class="fdr-v" style="color:${k.ebit_usd>=0?'var(--green)':'var(--red)'};">${pct(k.ebit_margin_pct)}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">Revenue</span><span class="fdr-v">${usd(r.total_revenue_usd)}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">Total Cost</span><span class="fdr-v">${usd(c.total_cost_usd)}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">RASK</span><span class="fdr-v" style="color:${ac};">${rask(k.rask_usd)}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">CASK</span><span class="fdr-v" style="color:var(--amber);">${rask(k.cask_usd)}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">EU261</span><span class="fdr-v" style="color:${c.eu261_liability_usd>0?'var(--red)':'var(--green)'};">${usd(c.eu261_liability_usd)} ${c.eu261_liability_usd===0?'✓':''}</span></div>
+          `:f&&f.status==='scheduled'?'<div style="color:var(--t3);font-size:10px;font-family:var(--fs);margin-top:10px;">Flight not yet departed</div>':'<div style="color:var(--t3);font-size:10px;font-family:var(--fs);">Data loading...</div>'}
+        </div>
+        <div class="fp-col">
+          <div class="fp-col-title">OPERATIONS</div>
+          ${f?`
+          <div class="fp-data-row"><span class="fdr-l">Passengers</span><span class="fdr-v">${f.pax_boarded} / ${f.pax_capacity}</span></div>
+          ${k?`<div class="fp-data-row"><span class="fdr-l">Load Factor</span><span class="fdr-v" style="color:${k.actual_lf_pct>=k.breakeven_lf_pct?'var(--green)':'var(--red)'};">${pct(k.actual_lf_pct)}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">BEP Load</span><span class="fdr-v">${pct(k.breakeven_lf_pct)}</span></div>`:''}
+          <div class="fp-data-row"><span class="fdr-l">Fuel Burn</span><span class="fdr-v">${kg(f.fuel_burnt_kg)}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">Fuel Price</span><span class="fdr-v">$${f.fuel_price_usd_per_kg}/kg</span></div>
+          <div class="fp-data-row"><span class="fdr-l">Delay</span><span class="fdr-v" style="color:${f.delay_minutes>0?'var(--amber)':'var(--green)'};">${f.delay_minutes>0?f.delay_minutes+' min':'On time'}</span></div>
+          <div class="fp-data-row"><span class="fdr-l">Distance</span><span class="fdr-v">${f.distance_km.toLocaleString()} km</span></div>
+          `:''}
+        </div>
+        <div class="fp-col">
+          <div class="fp-col-title">ALERTS</div>
+          ${result&&result.alerts&&result.alerts.length?
+            result.alerts.map(a=>`<div style="padding:7px 9px;border-radius:4px;border-left:2px solid ${a.includes('LOSS')?'var(--red)':'var(--amber)'};background:${a.includes('LOSS')?'var(--red-d)':'var(--amber-d)'};margin-bottom:5px;font-size:10px;color:${a.includes('LOSS')?'var(--red)':'var(--amber)'};">${a}</div>`).join('')
+            :`<div style="padding:10px;background:var(--green-d);border-radius:4px;border-left:2px solid var(--green);"><div style="color:var(--green);font-family:var(--ff);font-size:14px;margin-bottom:2px;">✓ All Clear</div><div style="color:var(--t3);font-size:10px;">No active alerts</div></div>`
+          }
+          ${result&&result.cg_optimization&&result.cg_optimization.fuel_saving_usd>0?
+            `<div style="padding:7px 9px;border-radius:4px;border-left:2px solid ${ac};background:${ac}15;margin-top:6px;font-size:10px;color:${ac};">CG saving available: ${usd(result.cg_optimization.fuel_saving_usd)}</div>`:''
+          }
+        </div>
+      </div>
+      <div class="fp-actions">
+        <button class="fp-btn-p" id="fp-full-pnl">Full P&L</button>
+        <button class="fp-btn-s" id="fp-whatif">What-If</button>
+        <button class="fp-btn-s" id="fp-gpt">Ask JOELS GPT</button>
+        <button class="fp-btn-s" id="fp-alert">Raise Alert</button>
+      </div>
+    </div>
+  `;
+  overlay.querySelector('.fp-close-btn').addEventListener('click',()=>overlay.remove());
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
+  overlay.querySelector('#fp-full-pnl').addEventListener('click',()=>{
+    overlay.remove();
+    navigateTo('compute');
+  });
+  overlay.querySelector('#fp-whatif').addEventListener('click',()=>{
+    overlay.remove();
+    navigateTo('whatif');
+    setTimeout(()=>{
+      const sel=document.getElementById('wi-flight-select');
+      if(sel) sel.value=flightNumber;
+    },100);
+  });
+  overlay.querySelector('#fp-gpt').addEventListener('click',()=>{ overlay.remove(); openGPT(); });
+  overlay.querySelector('#fp-alert').addEventListener('click',()=>{ overlay.remove(); navigateTo('alerts'); });
+  document.body.appendChild(overlay);
+}
+
+/* ═══════════════════════════════════════════
+   ALERTS PAGE
+═══════════════════════════════════════════ */
+function updateAlertBadge() {
+  const alerts = STATE.alertsData&&STATE.alertsData.alerts||[];
+  const critical = alerts.filter(a=>a.severity==='CRITICAL').length;
+  const badge = document.getElementById('alert-badge');
+  const bellBadge = document.getElementById('tb-bell-badge');
+  if(critical>0) {
+    badge.textContent=critical; badge.style.display='';
+    bellBadge.textContent=critical; bellBadge.style.display='';
+  } else {
+    badge.style.display='none';
+    bellBadge.style.display='none';
+  }
+}
+
+function renderAlerts() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const alerts = STATE.alertsData&&STATE.alertsData.alerts||[];
+  const filter = STATE.alertFilter;
+  const shown = filter==='all' ? alerts : alerts.filter(a=>a.severity===filter);
+  const list = document.getElementById('alerts-list');
+  const countLabel = document.getElementById('alert-count-label');
+  if(countLabel) countLabel.textContent = shown.length+' alerts showing';
+  if(!list) return;
+  list.innerHTML='';
+  if(!shown.length) { list.innerHTML=`<div style="text-align:center;padding:40px;color:var(--t3);font-family:var(--ff);font-size:16px;font-weight:300;">No alerts for this filter</div>`; return; }
+  shown.forEach(a=>{
+    const sev = a.severity==='CRITICAL'?'crit':a.severity==='WARN'?'warn':'info';
+    const sevColor = a.severity==='CRITICAL'?'var(--red)':a.severity==='WARN'?'var(--amber)':ac;
+    const sevBg = a.severity==='CRITICAL'?'var(--red-d)':a.severity==='WARN'?'var(--amber-d)':ac+'22';
+    const card = document.createElement('div');
+    card.className=`alert-card ${sev}`;
+    card.innerHTML=`
+      <div class="ac-top">
+        <span class="ac-sev" style="background:${sevBg};color:${sevColor};">${a.severity}</span>
+        <span class="ac-flight">${a.flight_number}</span>
+        <span class="ac-route">${a.route}</span>
+        <span class="ac-ebit" style="color:${a.ebit_usd>=0?'var(--green)':'var(--red)'};">${usd(a.ebit_usd)}</span>
+        <span class="ac-arr" style="color:${ac};">→</span>
+      </div>
+      <div class="ac-msg">${a.message}</div>
+    `;
+    card.addEventListener('click',()=>{
+      const f = DEMO_FLIGHTS.find(x=>x.flight_number===a.flight_number);
+      if(f) selectFlight(a.flight_number);
+    });
+    list.appendChild(card);
+  });
+}
+
+// Alert filters
+document.getElementById('alert-filters').addEventListener('click',e=>{
+  const btn = e.target.closest('.af-btn');
+  if(!btn) return;
+  STATE.alertFilter = btn.dataset.af;
+  document.querySelectorAll('.af-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAlerts();
+});
+
+/* ═══════════════════════════════════════════
+   FLIGHTS TABLE
+═══════════════════════════════════════════ */
+function renderFlightsTable() {
+  const wrap = document.getElementById('flights-table-wrap');
+  if(!wrap) return;
+  const dept = getDept();
+  const ac = dept.accent;
+  let html = `<table class="flights-table">
+    <thead><tr>
+      <th class="ft-head"></th>
+      <th class="ft-head">Flight</th>
+      <th class="ft-head">Route</th>
+      <th class="ft-head">Aircraft</th>
+      <th class="ft-head">Status</th>
+      <th class="ft-head">EBIT</th>
+      <th class="ft-head">Margin</th>
+      <th class="ft-head">Load</th>
+      <th class="ft-head">Delay</th>
+    </tr></thead><tbody>`;
+  DEMO_FLIGHTS.forEach(f=>{
+    const result = STATE.flightResults[f.flight_number];
+    const color = flightColor(f, result);
+    const k = result&&result.kpis;
+    const st = flightStatus(f);
+    html+=`<tr class="ft-row" data-flight="${f.flight_number}">
+      <td class="ft-cell"><div style="width:7px;height:7px;border-radius:50%;background:${color};margin:auto;"></div></td>
+      <td class="ft-cell num" style="color:${ac};">${f.flight_number}</td>
+      <td class="ft-cell">${f.origin} → ${f.destination}</td>
+      <td class="ft-cell">${f.aircraft_type}</td>
+      <td class="ft-cell"><span style="color:${st.color};font-size:9px;letter-spacing:0.08em;">${st.label}</span></td>
+      <td class="ft-cell money" style="color:${k?(k.ebit_usd>=0?'var(--green)':'var(--red)'):'var(--t3)'};">${k?usd(k.ebit_usd):'—'}</td>
+      <td class="ft-cell" style="color:${k?(k.ebit_margin_pct>=0?'var(--green)':'var(--red)'):'var(--t3)'};">${k?pct(k.ebit_margin_pct):'—'}</td>
+      <td class="ft-cell" style="color:${k?(k.actual_lf_pct>=k.breakeven_lf_pct?'var(--green)':'var(--amber)'):'var(--t3)'};">${k?pct(k.actual_lf_pct):'—'}</td>
+      <td class="ft-cell" style="color:${f.delay_minutes>0?'var(--amber)':'var(--t3)'};">${f.delay_minutes>0?f.delay_minutes+' min':'—'}</td>
+    </tr>`;
+  });
+  html+='</tbody></table>';
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('.ft-row').forEach(row=>{
+    row.addEventListener('click',()=>{
+      const fn=row.dataset.flight;
+      selectFlight(fn);
+      setTimeout(()=>{
+        const result=STATE.flightResults[fn];
+        if(result) showFlightPopup(fn,result);
+      },800);
+    });
+  });
+}
+
+/* ═══════════════════════════════════════════
+   WHAT-IF PAGE
+═══════════════════════════════════════════ */
+function buildWhatIfScenarios() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const SCENARIOS = [
+    {name:'Fuel +50%',   overrides:{fuel_price_usd_per_kg:1.23}},
+    {name:'Low Load 55%',overrides:{pax_boarded:104}},
+    {name:'Tech Delay 3hr',overrides:{delay_minutes:180,delay_cause:'TECH'}},
+    {name:'High Fare +20%',overrides:{avg_fare_usd:222}},
+    {name:'Full Load',   overrides:{pax_boarded:189}},
+    {name:'Fuel -30%',   overrides:{fuel_price_usd_per_kg:0.574}},
+  ];
+  const container = document.getElementById('wi-scenarios');
+  if(!container) return;
+  container.innerHTML='';
+  SCENARIOS.forEach(sc=>{
+    const div=document.createElement('div');
+    div.className='wi-sug'+(STATE.wiActiveScenarios.has(sc.name)?' active':'');
+    div.dataset.scenario=sc.name;
+    div.innerHTML=`<span class="wi-sug-name">${sc.name}</span><div class="wi-check">${STATE.wiActiveScenarios.has(sc.name)?'✓':''}</div>`;
+    div.addEventListener('click',()=>{
+      if(STATE.wiActiveScenarios.has(sc.name)) STATE.wiActiveScenarios.delete(sc.name);
+      else STATE.wiActiveScenarios.add(sc.name);
+      buildWhatIfScenarios();
+    });
+    container.appendChild(div);
+  });
+  document.getElementById('wi-run-btn').style.background=`linear-gradient(135deg,${dept.accent}88,${ac})`;
+}
+
+function populateWhatIfFlights() {
+  const sel = document.getElementById('wi-flight-select');
+  if(!sel) return;
+  DEMO_FLIGHTS.filter(f=>f.status==='live').forEach(f=>{
+    const opt=document.createElement('option');
+    opt.value=f.flight_number;
+    opt.textContent=f.flight_number+' — '+f.origin+'→'+f.destination;
+    sel.appendChild(opt);
+  });
+}
+
+document.getElementById('wi-run-btn').addEventListener('click', runWhatIf);
+
+async function runWhatIf() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const flightNum = document.getElementById('wi-flight-select').value;
+  if(!flightNum) {
+    document.getElementById('wi-results').innerHTML=`<div class="err-box" style="border-color:var(--amber);color:var(--amber);background:var(--amber-d);">⚠ Please select a base flight from the dropdown before running analysis.</div>`;
+    return;
+  }
+  const f = DEMO_FLIGHTS.find(x=>x.flight_number===flightNum);
+  if(!f) return;
+
+  const SCENARIOS_MAP = {
+    'Fuel +50%':   {fuel_price_usd_per_kg:1.23},
+    'Low Load 55%':{pax_boarded:104},
+    'Tech Delay 3hr':{delay_minutes:180,delay_cause:'TECH'},
+    'High Fare +20%':{avg_fare_usd:222},
+    'Full Load':   {pax_boarded:189},
+    'Fuel -30%':   {fuel_price_usd_per_kg:0.574},
+  };
+
+  const basePayload = {
+    flight_number:f.flight_number,aircraft_type:f.aircraft_type,
+    origin:f.origin,destination:f.destination,distance_km:f.distance_km,
+    is_international:true,block_time_hr:f.distance_km/750,flight_time_hr:f.distance_km/800,
+    pax_boarded:f.pax_boarded,pax_capacity:f.pax_capacity,cargo_kg:2500,
+    fare_class_mix:{Y:Math.floor(f.pax_boarded*0.5),M:Math.floor(f.pax_boarded*0.25),H:Math.floor(f.pax_boarded*0.15),Q:Math.floor(f.pax_boarded*0.1)},
+    avg_fare_usd:f.avg_fare_usd,ancillary_usd:f.pax_boarded*27,
+    fuel_uplift_kg:f.fuel_burnt_kg*1.1,fuel_burnt_kg:f.fuel_burnt_kg,
+    fuel_price_usd_per_kg:f.fuel_price_usd_per_kg,dest_fuel_price_usd_per_kg:f.fuel_price_usd_per_kg*1.1,
+    delay_minutes:f.delay_minutes,delay_cause:f.delay_cause,
+    cg_pct_mac:0.26,doi:52,airframe_flight_hours:18500,airframe_cycles:14200,
+    region:'EUROPE',airline:'FlightCo',
+  };
+
+  const scenarios={};
+  STATE.wiActiveScenarios.forEach(name=>{
+    if(SCENARIOS_MAP[name]) scenarios[name]=SCENARIOS_MAP[name];
+  });
+
+  const resultsEl = document.getElementById('wi-results');
+  resultsEl.innerHTML=`<div class="spinner"><div class="spinner-ring"></div><div class="spinner-text">RUNNING SCENARIOS...</div></div>`;
+
+  try {
+    const result = await API.whatIf({base_flight:basePayload,scenarios});
+    STATE.wiResults=result;
+    renderWhatIfResults(result, ac);
+  } catch(e) {
+    resultsEl.innerHTML=`<div class="err-box">Failed to run analysis: ${e.message}</div>`;
+  }
+}
+
+function renderWhatIfResults(result, ac) {
+  const el = document.getElementById('wi-results');
+  const bk = result.base.kpis;
+  let html=`
+    <div class="wi-base-strip">
+      <div class="wi-base-kpi"><div class="wi-base-label">BASE EBIT</div><div class="wi-base-val" style="color:${bk.ebit_usd>=0?'var(--green)':'var(--red)'};">${usd(bk.ebit_usd)}</div></div>
+      <div class="wi-base-kpi"><div class="wi-base-label">MARGIN</div><div class="wi-base-val" style="color:${ac};">${pct(bk.ebit_margin_pct)}</div></div>
+      <div class="wi-base-kpi"><div class="wi-base-label">LOAD FACTOR</div><div class="wi-base-val" style="color:#9b8ec4;">${pct(bk.actual_lf_pct)}</div></div>
+    </div>
+    <div class="wi-scenarios-grid">`;
+  Object.entries(result.scenarios).forEach(([name,s])=>{
+    const d=s.delta||{};
+    const up=(d.ebit_usd||0)>=0;
+    const sk=s.kpis||{};
+    html+=`
+      <div class="wi-sc-card" style="border-top-color:${up?'var(--green)':'var(--red)'};">
+        <div class="wi-sc-name">${name}</div>
+        <div class="wi-sc-val" style="color:${sk.ebit_usd>=0?'var(--green)':'var(--red)'};">${usd(sk.ebit_usd)}</div>
+        <div class="wi-sc-delta" style="color:${up?'var(--green)':'var(--red)'};">${d.ebit_usd>=0?'+':''}${usd(d.ebit_usd)} vs base</div>
+        <div style="font-size:9px;color:var(--t3);font-family:var(--fs);margin-top:3px;">Margin: ${pct(sk.ebit_margin_pct)}</div>
+      </div>`;
+  });
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+/* ═══════════════════════════════════════════
+   COMPUTE PAGE
+═══════════════════════════════════════════ */
+function buildComputeForm() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const body = document.getElementById('cp-form-body');
+  if(!body) return;
+
+  const DEFAULT = {flight_number:'MY001',aircraft_type:'B737-800',origin:'WAW',destination:'LHR',distance_km:1450,pax_boarded:155,pax_capacity:189,avg_fare_usd:185,ancillary_usd:4200,fuel_burnt_kg:10800,fuel_price_usd_per_kg:0.82,dest_fuel_price_usd_per_kg:0.89,delay_minutes:0,delay_cause:'NONE',cargo_kg:2500,region:'EUROPE',airframe_flight_hours:18500,airframe_cycles:14200,cg_pct_mac:0.26,doi:52};
+  STATE.cpForm={...DEFAULT};
+
+  const templates={
+    'Short Haul':{distance_km:900,fuel_burnt_kg:8000,pax_boarded:160,avg_fare_usd:120},
+    'Long Haul':{aircraft_type:'B777-300ER',distance_km:8500,fuel_burnt_kg:62000,pax_boarded:320,pax_capacity:396,avg_fare_usd:480},
+    'Charter':{pax_boarded:189,pax_capacity:189,avg_fare_usd:280,distance_km:2200},
+    'Cargo':{pax_boarded:0,avg_fare_usd:0,cargo_kg:25000,fuel_price_usd_per_kg:0.84},
+  };
+
+  body.innerHTML=`
+    <div>
+      <div class="cp-lbl" style="margin-bottom:5px;">TEMPLATES</div>
+      <div class="cp-templates">
+        ${Object.keys(templates).map(t=>`<button class="cp-tpl" data-tpl="${t}">${t}</button>`).join('')}
+      </div>
+    </div>
+    <div class="cp-grid2">
+      <div class="cp-field"><label class="cp-lbl">FLIGHT NO</label><input class="cp-inp" data-key="flight_number" value="${DEFAULT.flight_number}"/></div>
+      <div class="cp-field"><label class="cp-lbl">AIRCRAFT</label><select class="cp-sel" data-key="aircraft_type"><option>B737-800</option><option>A320-200</option><option>B777-300ER</option><option>A350-900</option></select></div>
+      <div class="cp-field"><label class="cp-lbl">FROM</label><input class="cp-inp" data-key="origin" value="${DEFAULT.origin}"/></div>
+      <div class="cp-field"><label class="cp-lbl">TO</label><input class="cp-inp" data-key="destination" value="${DEFAULT.destination}"/></div>
+      <div class="cp-field"><label class="cp-lbl">DISTANCE KM</label><input class="cp-inp" type="number" data-key="distance_km" value="${DEFAULT.distance_km}"/></div>
+      <div class="cp-field"><label class="cp-lbl">REGION</label><select class="cp-sel" data-key="region"><option>EUROPE</option><option>NAMERICA</option><option>ASIA</option><option>MEAST</option><option>AFRICA</option></select></div>
+      <div class="cp-field"><label class="cp-lbl">PAX</label><input class="cp-inp" type="number" data-key="pax_boarded" value="${DEFAULT.pax_boarded}"/></div>
+      <div class="cp-field"><label class="cp-lbl">CAPACITY</label><input class="cp-inp" type="number" data-key="pax_capacity" value="${DEFAULT.pax_capacity}"/></div>
+      <div class="cp-field"><label class="cp-lbl">AVG FARE $</label><input class="cp-inp" type="number" data-key="avg_fare_usd" value="${DEFAULT.avg_fare_usd}"/></div>
+      <div class="cp-field"><label class="cp-lbl">ANCILLARY $</label><input class="cp-inp" type="number" data-key="ancillary_usd" value="${DEFAULT.ancillary_usd}"/></div>
+      <div class="cp-field"><label class="cp-lbl">FUEL KG</label><input class="cp-inp" type="number" data-key="fuel_burnt_kg" value="${DEFAULT.fuel_burnt_kg}"/></div>
+      <div class="cp-field"><label class="cp-lbl">$/KG</label><input class="cp-inp" type="number" data-key="fuel_price_usd_per_kg" value="${DEFAULT.fuel_price_usd_per_kg}"/></div>
+      <div class="cp-field"><label class="cp-lbl">DEST $/KG</label><input class="cp-inp" type="number" data-key="dest_fuel_price_usd_per_kg" value="${DEFAULT.dest_fuel_price_usd_per_kg}"/></div>
+      <div class="cp-field"><label class="cp-lbl">CARGO KG</label><input class="cp-inp" type="number" data-key="cargo_kg" value="${DEFAULT.cargo_kg}"/></div>
+      <div class="cp-field"><label class="cp-lbl">DELAY MIN</label><input class="cp-inp" type="number" data-key="delay_minutes" value="${DEFAULT.delay_minutes}"/></div>
+      <div class="cp-field"><label class="cp-lbl">CAUSE</label><select class="cp-sel" data-key="delay_cause"><option>NONE</option><option>OPS</option><option>TECH</option><option>WX</option><option>ATC</option><option>PAX</option></select></div>
+    </div>
+    <button class="cp-run" id="cp-run-btn" style="background:linear-gradient(135deg,${ac}88,${ac});">⚡ COMPUTE FULL P&L</button>
+  `;
+
+  body.querySelectorAll('.cp-inp,.cp-sel').forEach(inp=>{
+    // Use 'input' event (fires on every keystroke) instead of 'change' (fires on blur)
+    // This prevents the focus-loss bug on number fields
+    inp.addEventListener('input',()=>{
+      const key=inp.dataset.key;
+      STATE.cpForm[key]=inp.type==='number'?Number(inp.value):inp.value;
+    });
+    // Also keep change for select elements and paste
+    inp.addEventListener('change',()=>{
+      const key=inp.dataset.key;
+      STATE.cpForm[key]=inp.type==='number'?Number(inp.value):inp.value;
+    });
+    inp.addEventListener('focus',()=>{ inp.style.borderColor=ac; });
+    inp.addEventListener('blur',()=>{ inp.style.borderColor=''; });
+  });
+
+  body.querySelectorAll('.cp-tpl').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const tpl=templates[btn.dataset.tpl];
+      Object.assign(STATE.cpForm,tpl);
+      body.querySelectorAll('.cp-inp,.cp-sel').forEach(inp=>{
+        const v=STATE.cpForm[inp.dataset.key];
+        if(v!==undefined) inp.value=v;
+      });
+      body.querySelectorAll('.cp-tpl').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  document.getElementById('cp-run-btn').addEventListener('click', runCompute);
+}
+
+async function runCompute() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const f = STATE.cpForm;
+  const resultsEl = document.getElementById('cp-results');
+  resultsEl.innerHTML=`<div class="spinner"><div class="spinner-ring"></div><div class="spinner-text">RUNNING ALL 10 ENGINES...</div></div>`;
+  try {
+    const payload={
+      ...f, is_international:true,
+      block_time_hr:f.distance_km/750, flight_time_hr:f.distance_km/800,
+      fare_class_mix:{Y:Math.floor(f.pax_boarded*0.5),M:Math.floor(f.pax_boarded*0.25),H:Math.floor(f.pax_boarded*0.15),Q:Math.floor(f.pax_boarded*0.1)},
+      airline:'FlightCo',
+    };
+    const result = await API.flightPnL(payload);
+    renderComputeResults(result, ac);
+  } catch(e) {
+    resultsEl.innerHTML=`<div class="err-box">Compute failed: ${e.message}</div>`;
+  }
+}
+
+function renderComputeResults(result, ac) {
+  const k=result.kpis, c=result.costs, r=result.revenue||{};
+  const fh=result.fuel_hedge, cg=result.cg_optimization, carbon=result.carbon, maint=result.maintenance;
+  const el=document.getElementById('cp-results');
+  const pools=[
+    {n:'Fuel (net)',v:Math.max(0,(c.fuel_cost_usd||0)-(c.fuel_hedge_saving_usd||0)),col:'var(--amber)'},
+    {n:'Navigation',v:c.navigation_cost_usd,col:ac},{n:'Landing',v:c.landing_fees_usd,col:'#4fd1f5'},
+    {n:'Ground',v:c.ground_handling_usd,col:'#38bdf8'},{n:'Crew',v:c.crew_cost_usd,col:'#9b8ec4'},
+    {n:'Maintenance',v:c.maintenance_cost_usd,col:'#c47eb5'},{n:'Ownership',v:c.ownership_cost_usd,col:'#818cf8'},
+    {n:'Catering',v:c.catering_usd,col:'var(--green)'},{n:'Carbon',v:c.carbon_cost_usd,col:'#6ee7b7'},
+    {n:'EU261',v:c.eu261_liability_usd,col:'var(--red)'},
+  ].filter(d=>d.v>0);
+  const maxPool=Math.max(...pools.map(p=>p.v),1);
+
+  el.innerHTML=`
+    <div style="background:var(--card);border:1px solid var(--b2);border-top:2px solid ${ac};border-radius:6px;overflow:hidden;">
+      <div style="padding:12px 14px;border-bottom:1px solid var(--b1);background:var(--gg2);">
+        <div style="font-family:var(--ff);font-size:15px;font-weight:400;color:${ac};">P&L Results</div>
+      </div>
+      <div style="padding:14px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
+          <div class="rck"><div class="rckv" style="color:${k.ebit_usd>=0?'var(--green)':'var(--red)'};">${usd(k.ebit_usd)}</div><div class="rckl">EBIT</div></div>
+          <div class="rck"><div class="rckv" style="color:${ac};">${pct(k.ebit_margin_pct)}</div><div class="rckl">MARGIN</div></div>
+          <div class="rck"><div class="rckv" style="color:var(--amber);">${usd(c.total_cost_usd)}</div><div class="rckl">TOTAL COST</div></div>
+          <div class="rck"><div class="rckv" style="color:${ac};">${rask(k.rask_usd)}</div><div class="rckl">RASK</div></div>
+          <div class="rck"><div class="rckv" style="color:var(--amber);">${rask(k.cask_usd)}</div><div class="rckl">CASK</div></div>
+          <div class="rck"><div class="rckv" style="color:${k.actual_lf_pct>k.breakeven_lf_pct?'var(--green)':'var(--red)'};">${pct(k.actual_lf_pct)}</div><div class="rckl">LOAD FACTOR</div></div>
+        </div>
+        <div style="font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);margin-bottom:10px;">COST POOL BREAKDOWN</div>
+        ${pools.map(p=>`
+          <div style="margin-bottom:7px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px;">
+              <span style="font-size:10px;color:var(--t2);font-family:var(--fs);">${p.n}</span>
+              <span style="font-family:var(--ff);font-size:11px;color:${p.col};">${usd(p.v)}</span>
+            </div>
+            <div style="height:3px;background:var(--b1);border-radius:2px;overflow:hidden;">
+              <div style="height:100%;width:${Math.min(100,p.v/maxPool*100)}%;background:${p.col};border-radius:2px;"></div>
+            </div>
+          </div>`).join('')}
+        ${result.alerts&&result.alerts.length?`
+        <div style="margin-top:12px;">
+          <div style="font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);margin-bottom:7px;">ALERTS</div>
+          ${result.alerts.map(a=>`<div style="padding:5px 8px;border-radius:3px;font-size:9px;margin-bottom:3px;background:${a.includes('LOSS')?'var(--red-d)':'var(--amber-d)'};color:${a.includes('LOSS')?'var(--red)':'var(--amber)'};border-left:2px solid ${a.includes('LOSS')?'var(--red)':'var(--amber)'};">${a}</div>`).join('')}
+        </div>`:''}
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px;">
+          ${fh?`<div style="background:var(--panel);border-radius:4px;padding:10px;"><div style="font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);margin-bottom:6px;">FUEL HEDGE</div>${[['Type',fh.instrument],['Spot',usd(fh.spot_cost_usd)],['Hedged',usd(fh.hedged_cost_usd)],['P&L',usd(fh.hedge_pnl_usd)]].map(([k2,v2])=>`<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:9px;color:var(--t3);font-family:var(--fs);">${k2}</span><span style="font-family:var(--fm);font-size:9px;color:var(--t1);">${v2}</span></div>`).join('')}</div>`:''}
+          ${cg?`<div style="background:var(--panel);border-radius:4px;padding:10px;"><div style="font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);margin-bottom:6px;">CG OPTIM</div>${[['Current',cg.current_cg_mac+' MAC'],['Optimal',cg.optimal_cg_mac+' MAC'],['Saving',cg.fuel_saving_kg+' kg'],['Value',usd(cg.fuel_saving_usd)]].map(([k2,v2])=>`<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:9px;color:var(--t3);font-family:var(--fs);">${k2}</span><span style="font-family:var(--fm);font-size:9px;color:var(--t1);">${v2}</span></div>`).join('')}</div>`:''}
+          ${carbon?`<div style="background:var(--panel);border-radius:4px;padding:10px;"><div style="font-size:9px;letter-spacing:0.04em;color:var(--t3);font-family:var(--fs);margin-bottom:6px;">CARBON</div>${[['CO₂',Number(carbon.co2_kg).toLocaleString()+' kg'],['Scheme',carbon.scheme],['Cost',usd(carbon.total_cost_usd)],['Intensity',carbon.intensity_per_100km+' kg/100km']].map(([k2,v2])=>`<div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:9px;color:var(--t3);font-family:var(--fs);">${k2}</span><span style="font-family:var(--fm);font-size:9px;color:var(--t1);">${v2}</span></div>`).join('')}</div>`:''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════
+   REPORTS PAGE
+═══════════════════════════════════════════ */
+function buildReports() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const grid = document.getElementById('reports-grid');
+  if(!grid) return;
+  const k = STATE.fleetData&&STATE.fleetData.fleet_kpis;
+  const reports=[
+    {title:'Fleet P&L Summary',rows:[['Fleet Revenue',usd(k?k.total_revenue_usd:null)],[' Fleet EBIT',usd(k?k.total_ebit_usd:null)],['Avg EBIT Margin',pct(k?k.avg_ebit_margin_pct:null)],['Profitable Flights',pct(k?k.profitable_pct:null)]]},
+    {title:'Unit Economics',rows:[['Avg RASK',rask(k?k.avg_rask:null)],['Avg CASK',rask(k?k.avg_cask:null)],['RASK/CASK Spread',k?((k.avg_rask-k.avg_cask).toFixed(5)):'--'],['Avg Load Factor',pct(k?k.avg_load_factor_pct:null)]]},
+    {title:'Top Routes by EBIT',rows:(STATE.fleetData&&STATE.fleetData.top_performing||[]).map(f=>[f.flight_number+' '+f.route,usd(f.ebit_usd)])},
+    {title:'Loss-Making Flights',rows:(STATE.fleetData&&STATE.fleetData.loss_making||[]).map(f=>[f.flight_number+' '+f.route,{v:usd(f.ebit_usd),c:'var(--red)'}])},
+  ];
+  grid.innerHTML='';
+  reports.forEach(r=>{
+    const card=document.createElement('div');
+    card.className='report-card';
+    card.innerHTML=`
+      <div class="rp-head">
+        <div class="rp-title" style="color:${ac};">${r.title}</div>
+        <button class="rp-export">Export CSV</button>
+      </div>
+      <div class="rp-body">
+        ${r.rows.map(([l,v])=>`<div class="rp-row"><span class="rp-label">${l}</span><span class="rp-value" style="color:${typeof v==='object'?v.c:ac};">${typeof v==='object'?v.v:v}</span></div>`).join('')}
+        ${!r.rows.length?'<div style="color:var(--t3);font-size:11px;font-family:var(--fs);">Load fleet data to see this report</div>':''}
+      </div>
+    `;
+    card.querySelector('.rp-export').addEventListener('click',()=>{
+      // Real export: build CSV from report rows and trigger download
+      const rows = r.rows;
+      const title = r.title;
+      let csv = title + '\n';
+      csv += 'Label,Value\n';
+      rows.forEach(([l,v])=>{ csv += '"'+l.replace(/"/g,'""')+'","'+(typeof v==='object'?v.v:v).replace(/"/g,'""')+'"\n'; });
+      const blob = new Blob([csv], {type:'text/csv'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href=url; a.download='JOELS_'+title.replace(/\s+/g,'_')+'_'+new Date().toISOString().slice(0,10)+'.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+    grid.appendChild(card);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   QUERY PAGE
+═══════════════════════════════════════════ */
+function buildQueryCategories() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const cats=[
+    {icon:'✈',name:'Flight Ops',id:'flight'},
+    {icon:'⛽',name:'Fuel',id:'fuel'},
+    {icon:'📈',name:'Revenue',id:'revenue'},
+    {icon:'💼',name:'Finance',id:'finance'},
+    {icon:'🌐',name:'Network',id:'network'},
+    {icon:'🌿',name:'Carbon',id:'carbon'},
+    {icon:'🔧',name:'Maintenance',id:'maint'},
+    {icon:'⚙',name:'System',id:'system'},
+    {icon:'🌩',name:'Meteo',id:'meteo'},
+    {icon:'🎧',name:'Customer',id:'customer'},
+  ];
+  const el = document.getElementById('query-cats');
+  if(!el) return;
+  el.innerHTML='';
+  cats.forEach(c=>{
+    const div=document.createElement('div');
+    div.className='qcat';
+    div.innerHTML=`<div class="qcat-icon">${c.icon}</div><div class="qcat-name">${c.name}</div>`;
+    div.addEventListener('click',()=>{
+      document.getElementById('query-input').value=c.name+' analysis';
+      document.getElementById('query-cat').value=c.id;
+      runQuery();
+    });
+    el.appendChild(div);
+  });
+}
+
+document.getElementById('query-run-btn').addEventListener('click',runQuery);
+document.getElementById('query-input').addEventListener('keydown',e=>{ if(e.key==='Enter') runQuery(); });
+
+async function runQuery() {
+  const q = document.getElementById('query-input').value.trim();
+  const dept = getDept();
+  const ac = dept.accent;
+  const resultsEl = document.getElementById('query-results');
+  if(!q) return;
+  resultsEl.innerHTML=`<div class="spinner" style="grid-column:1/-1;"><div class="spinner-ring"></div><div class="spinner-text">SEARCHING...</div></div>`;
+
+  // Smart query routing
+  await new Promise(r=>setTimeout(r,400));
+  const ql = q.toLowerCase();
+  const results=[];
+
+  if(ql.includes('fleet')||ql.includes('summary')||ql.includes('revenue')) {
+    const k=STATE.fleetData&&STATE.fleetData.fleet_kpis;
+    results.push({title:'Fleet P&L Summary',color:ac,content:k?[['Revenue',usd(k.total_revenue_usd)],['EBIT',usd(k.total_ebit_usd)],['Margin',pct(k.avg_ebit_margin_pct)],['RASK',rask(k.avg_rask)]]:null});
+  }
+  if(ql.includes('alert')||ql.includes('critical')||ql.includes('issue')) {
+    const alerts=STATE.alertsData&&STATE.alertsData.alerts||[];
+    results.push({title:'Active Alerts',color:'var(--red)',content:alerts.slice(0,4).map(a=>[a.flight_number+' '+a.route,a.message.slice(0,40)])});
+  }
+  if(ql.includes('fuel')||ql.includes('burn')||ql.includes('hedge')) {
+    const f=DEMO_FLIGHTS.find(x=>STATE.flightResults[x.flight_number]);
+    const r=f&&STATE.flightResults[f.flight_number];
+    results.push({title:'Fuel Analysis',color:'var(--amber)',content:r?[['Fuel Cost Net',usd(r.costs.fuel_cost_usd)],['Hedge P&L',usd(r.costs.fuel_hedge_saving_usd)],['Carbon',usd(r.costs.carbon_cost_usd)],['Instrument',r.fuel_hedge?r.fuel_hedge.instrument:'--']]:null});
+  }
+  if(ql.includes('load')||ql.includes('pax')||ql.includes('bep')) {
+    const k=STATE.fleetData&&STATE.fleetData.fleet_kpis;
+    results.push({title:'Load Factor Analysis',color:'#9b8ec4',content:k?[['Fleet Avg LF',pct(k.avg_load_factor_pct)],['Profitable',pct(k.profitable_pct)],['RASK',rask(k.avg_rask)],['CASK',rask(k.avg_cask)]]:null});
+  }
+  if(ql.includes('eu261')||ql.includes('delay')||ql.includes('disruption')) {
+    const alerts=STATE.alertsData&&STATE.alertsData.alerts||[];
+    const eu261=alerts.filter(a=>a.message&&a.message.includes('EU261'));
+    results.push({title:'EU261 Exposure',color:'var(--red)',content:eu261.slice(0,4).map(a=>[a.flight_number,a.message.slice(0,40)])||[['No data','Load fleet to see EU261 exposure']]});
+  }
+  if(!results.length) {
+    results.push({title:'Search: "'+q+'"',color:ac,content:[['No specific results','Try: fleet, alerts, fuel, load factor, EU261'],['Tip','Use the category filter to narrow results']]});
+  }
+
+  resultsEl.innerHTML='';
+  results.forEach(r=>{
+    const card=document.createElement('div');
+    card.className='result-card';
+    card.style.borderTopColor=r.color;
+    card.innerHTML=`
+      <div class="rc-head"><div class="rc-title" style="color:${r.color};">${r.title}</div><span class="rc-close">×</span></div>
+      <div class="rc-body">
+        ${r.content?r.content.map(([l,v])=>`<div class="fp-data-row"><span class="fdr-l">${l}</span><span style="font-family:var(--ff);font-size:13px;color:var(--t1);">${v}</span></div>`).join(''):'<div class="spinner"><div class="spinner-ring"></div></div>'}
+      </div>
+    `;
+    card.querySelector('.rc-close').addEventListener('click',()=>card.remove());
+    resultsEl.appendChild(card);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   DOMAIN PAGE
+═══════════════════════════════════════════ */
+function buildDomainPage() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const el = document.getElementById('domain-content');
+  if(!el) return;
+
+  const domainParams = {
+    dispatch:['flight_number','aircraft_type','origin','destination','distance_km','block_time_hr','flight_time_hr','pax_boarded','pax_capacity','delay_minutes','delay_cause','airframe_flight_hours','airframe_cycles','region'],
+    crew:    ['flight_number','aircraft_type','block_time_hr','flight_time_hr','origin','destination','delay_minutes','delay_cause'],
+    fuel:    ['flight_number','aircraft_type','origin','destination','distance_km','fuel_uplift_kg','fuel_burnt_kg','fuel_price_usd_per_kg','dest_fuel_price_usd_per_kg','cg_pct_mac','doi','flight_time_hr','region','is_international'],
+    revenue: ['flight_number','aircraft_type','origin','destination','distance_km','pax_boarded','pax_capacity','avg_fare_usd','ancillary_usd','fare_class_mix','region'],
+    network: ['flight_number','origin','destination','delay_minutes','delay_cause','region','block_time_hr','pax_boarded'],
+    finance: ['flight_number','aircraft_type','origin','destination','distance_km','pax_boarded','pax_capacity','avg_fare_usd','ancillary_usd','fuel_burnt_kg','fuel_price_usd_per_kg','cargo_kg'],
+    ground:  ['flight_number','aircraft_type','origin','destination','pax_boarded','cargo_kg','block_time_hr','delay_minutes','region'],
+    customer:['flight_number','origin','destination','distance_km','pax_boarded','delay_minutes','delay_cause','region'],
+    meteo:   ['flight_number','origin','destination','distance_km','fuel_burnt_kg','delay_minutes','delay_cause','region','flight_time_hr'],
+  };
+
+  const params = domainParams[dept.id]||[];
+  el.innerHTML=`
+    <div style="background:var(--card);border:1px solid var(--b2);border-radius:6px;padding:18px;margin-bottom:16px;border-top:2px solid ${ac};">
+      <div style="font-family:var(--ff);font-size:18px;font-weight:300;color:${ac};margin-bottom:6px;">${dept.name}</div>
+      <div style="font-size:11px;color:var(--t2);font-family:var(--fs);margin-bottom:14px;">Your department owns and can freely compute the following parameters.</div>
+      <div style="font-size:9px;letter-spacing:0.1em;color:var(--t3);font-family:var(--fs);margin-bottom:10px;">OWNED PARAMETERS (${params.length})</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        ${params.map(p=>`<span style="padding:3px 9px;background:${ac}18;border:1px solid ${ac}44;border-radius:12px;font-size:9px;color:${ac};font-family:var(--fm);">${p}</span>`).join('')}
+      </div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--b2);border-radius:6px;padding:18px;border-left:3px solid var(--b3);">
+      <div style="font-size:11px;color:var(--t2);font-family:var(--fs);margin-bottom:8px;">Parameters outside this domain require a PIN from the relevant department.</div>
+      <div style="font-size:9px;color:var(--t3);font-family:var(--fs);">Use Cross-Access in the sidebar to request access to other departments' data.</div>
+    </div>
+  `;
+}
+
+/* ═══════════════════════════════════════════
+   CROSS-ACCESS PAGE
+═══════════════════════════════════════════ */
+function buildCrossAccess() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const el = document.getElementById('cross-requests');
+  if(!el) return;
+  el.innerHTML='';
+  const requests = CROSS_DOMAIN[dept.id]||[];
+  requests.forEach(req=>{
+    const targetDept = DEPTS.find(d=>d.id===req.id);
+    if(!targetDept) return;
+    const granted = STATE.grantedAccess.has(req.id);
+    const div=document.createElement('div');
+    div.className='cd-req'+(granted?' granted':'');
+    div.innerHTML=`
+      <div class="cd-req-left">
+        <div class="cd-req-icon">${targetDept.icon}</div>
+        <div>
+          <div class="cd-req-name">${req.label}</div>
+          <div class="cd-req-dept">${targetDept.name} department</div>
+        </div>
+      </div>
+      ${granted
+        ?`<span class="cd-grant-badge" style="background:${targetDept.accent}22;color:${targetDept.accent};">ACCESS GRANTED ✓</span>`
+        :`<button class="cd-req-btn" data-dept="${req.id}" data-label="${req.label}" data-ac="${targetDept.accent}">🔑 Request Access</button>`
+      }
+    `;
+    if(!granted) {
+      div.querySelector('.cd-req-btn').addEventListener('click',()=>showPinModal(req.id, req.label, targetDept.accent, targetDept.icon));
+    }
+    el.appendChild(div);
+  });
+}
+
+/* ═══════════════════════════════════════════
+   PIN MODAL
+═══════════════════════════════════════════ */
+function showPinModal(deptId, label, ac, icon) {
+  const targetDept = DEPTS.find(d=>d.id===deptId);
+  const overlay = document.createElement('div');
+  overlay.className='pin-overlay';
+  overlay.innerHTML=`
+    <div class="pin-box" id="pin-box" style="border-color:${ac}44;">
+      <div class="pin-icon">${icon}</div>
+      <div class="pin-title" style="color:${ac};">${label} Access</div>
+      <div class="pin-desc">Enter the <strong>${targetDept?targetDept.name:label}</strong> department access code.<br/>Contact that department to obtain the current PIN.</div>
+      <input class="pin-input" id="pin-input" type="password" maxlength="6" placeholder="Enter access code" style="border-color:${ac}44;"/>
+      <div class="pin-err" id="pin-err"></div>
+      <div class="pin-btns">
+        <button class="pin-cancel" id="pin-cancel">Cancel</button>
+        <button class="pin-submit" id="pin-submit" style="background:linear-gradient(135deg,${ac}88,${ac});">Request Access</button>
+      </div>
+      <div class="pin-note">🔒 Access codes are managed by each department head. Granted access is logged to your session ID.</div>
+    </div>
+  `;
+  const inp = overlay.querySelector('#pin-input');
+  const errEl = overlay.querySelector('#pin-err');
+  overlay.querySelector('#pin-cancel').addEventListener('click',()=>overlay.remove());
+  const submit=()=>{
+    if(inp.value===targetDept.pin) {
+      STATE.grantedAccess.add(deptId);
+      overlay.remove();
+      buildCrossAccess();
+    } else {
+      errEl.textContent='Incorrect access code. Please try again.';
+      const box=overlay.querySelector('#pin-box');
+      box.classList.add('shake');
+      setTimeout(()=>box.classList.remove('shake'),500);
+      inp.value='';
+    }
+  };
+  overlay.querySelector('#pin-submit').addEventListener('click',submit);
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter') submit(); });
+  inp.addEventListener('focus',()=>inp.style.borderColor=ac);
+  document.body.appendChild(overlay);
+  setTimeout(()=>inp.focus(),50);
+}
+
+/* ═══════════════════════════════════════════
+   SETTINGS
+═══════════════════════════════════════════ */
+function buildSettingsContent(section) {
+  STATE.settingSection = section;
+  const el = document.getElementById('settings-content');
+  if(!el) return;
+  document.querySelectorAll('.sn-item').forEach(item=>{
+    item.classList.toggle('active', item.dataset.setting===section);
+  });
+
+  const s = STATE.settings;
+  if(section==='display') {
+    el.innerHTML=`
+      <div class="sc-section">
+        <div class="sc-heading">Display</div>
+        <div class="sc-row"><span class="sc-label">Night / Dim Mode</span><div class="sc-toggle ${s.dimMode?'':'off'}" data-key="dimMode"></div></div>
+        <div class="sc-row"><span class="sc-label">Font Size</span><select class="sc-select" data-key="fontSize"><option ${s.fontSize==='standard'?'selected':''}>standard</option><option ${s.fontSize==='large'?'selected':''}>large</option></select></div>
+        <div class="sc-row"><span class="sc-label">Number Format</span><select class="sc-select" data-key="numberFormat"><option>USD</option><option>EUR</option></select></div>
+        <div class="sc-row"><span class="sc-label">Time Format</span><select class="sc-select" data-key="timeFormat"><option>UTC</option><option>Local</option></select></div>
+      </div>`;
+  } else if(section==='notifications') {
+    el.innerHTML=`
+      <div class="sc-section">
+        <div class="sc-heading">Notifications</div>
+        <div class="sc-row"><span class="sc-label">Critical Alert Popup</span><div class="sc-toggle ${s.criticalPopup?'':'off'}" data-key="criticalPopup"></div></div>
+        <div class="sc-row"><span class="sc-label">Alert Sound</span><div class="sc-toggle ${s.alertSound?'':'off'}" data-key="alertSound"></div></div>
+        <div class="sc-row"><span class="sc-label">Auto-Refresh Interval</span><select class="sc-select" data-key="autoRefresh"><option>30s</option><option>1 min</option><option>5 min</option><option>Manual</option></select></div>
+      </div>`;
+  } else if(section==='security') {
+    el.innerHTML=`
+      <div class="sc-section">
+        <div class="sc-heading">Security</div>
+        <div class="sc-row"><span class="sc-label">Session Timeout</span><select class="sc-select"><option>30 min</option><option>60 min</option><option>Never</option></select></div>
+        <div class="sc-row"><span class="sc-label">Show Session ID</span><div class="sc-toggle ${s.showSession?'':'off'}" data-key="showSession"></div></div>
+        <div class="sc-row"><span class="sc-label">Access Log</span><span style="font-size:10px;color:var(--g1);cursor:pointer;font-family:var(--fs);" id="view-log">View session history →</span></div>
+        <div id="access-log-content"></div>
+      </div>`;
+    el.querySelector('#view-log').addEventListener('click',()=>{
+      const logEl = el.querySelector('#access-log-content');
+      const granted = Array.from(STATE.grantedAccess);
+      logEl.innerHTML=`<div style="margin-top:10px;padding:10px;background:var(--card);border-radius:4px;font-size:10px;color:var(--t2);font-family:var(--fs);">${granted.length?granted.map(d=>'✓ Access granted: '+d.toUpperCase()).join('<br>'):'No cross-domain access granted this session.'}</div>`;
+    });
+  } else if(section==='about') {
+    el.innerHTML=`
+      <div class="sc-section">
+        <div class="sc-heading">About JOELS</div>
+        <div class="sc-row"><span class="sc-label">System</span><span style="font-family:var(--ff);font-size:16px;color:var(--g1);">JOELS v2.0</span></div>
+        <div class="sc-row"><span class="sc-label">Full Name</span><span style="font-size:10px;color:var(--t2);font-family:var(--fs);">Joint Operations Economics Logistics System</span></div>
+        <div class="sc-row"><span class="sc-label">Engine</span><span style="font-size:10px;color:var(--t2);font-family:var(--fm);">FlightPnL v2.0 — 10 Cost Engines</span></div>
+        <div class="sc-row"><span class="sc-label">Parameters</span><span style="font-size:10px;color:var(--t2);">632 active parameters</span></div>
+        <div class="sc-row"><span class="sc-label">Techniques</span><span style="font-size:10px;color:var(--t2);">37 analytical techniques</span></div>
+        <div class="sc-row"><span class="sc-label">Layers</span><span style="font-size:10px;color:var(--t2);">4 (Layer 4 — JOELS GPT active)</span></div>
+        <div class="sc-row"><span class="sc-label">API</span><span style="font-size:10px;color:${STATE.online?'var(--green)':'var(--red)'};">http://127.0.0.1:8001 — ${STATE.online?'Online':'Offline'}</span></div>
+      </div>`;
+  } else if(section==='department') {
+    const dept = getDept();
+    const ac = dept.accent;
+    el.innerHTML=`
+      <div class="sc-section">
+        <div class="sc-heading">Department</div>
+        <div class="sc-row"><span class="sc-label">Department</span><span style="font-family:var(--ff);font-size:15px;color:${ac};">${dept.icon} ${dept.name}</span></div>
+        <div class="sc-row"><span class="sc-label">Role</span><span style="font-size:10px;color:var(--t2);font-family:var(--fs);">${dept.role}</span></div>
+        <div class="sc-row"><span class="sc-label">Employee ID</span><span style="font-family:var(--fm);font-size:10px;color:var(--t2);">${dept.creds.id}</span></div>
+        <div class="sc-row"><span class="sc-label">Department Code</span><span style="font-family:var(--fm);font-size:10px;color:var(--t2);">${dept.short}</span></div>
+      </div>
+      <div class="sc-section" style="margin-top:20px;">
+        <div class="sc-heading" style="font-size:16px;">Data Scope</div>
+        <div style="font-size:10px;color:var(--t3);font-family:var(--fs);margin-bottom:12px;line-height:1.6;">Parameters this department owns and can compute without cross-access.</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${({dispatch:['flight_number','aircraft_type','origin','destination','distance_km','block_time_hr','pax_boarded','pax_capacity','delay_minutes','delay_cause','airframe_flight_hours','airframe_cycles'],crew:['block_time_hr','flight_time_hr','delay_minutes','delay_cause','aircraft_type'],fuel:['fuel_uplift_kg','fuel_burnt_kg','fuel_price_usd_per_kg','dest_fuel_price_usd_per_kg','cg_pct_mac','doi'],revenue:['pax_boarded','pax_capacity','avg_fare_usd','ancillary_usd','fare_class_mix'],network:['delay_minutes','delay_cause','origin','destination'],finance:['avg_fare_usd','ancillary_usd','fuel_burnt_kg','fuel_price_usd_per_kg','cargo_kg'],ground:['pax_boarded','cargo_kg','block_time_hr','delay_minutes'],customer:['pax_boarded','delay_minutes','delay_cause','distance_km'],meteo:['fuel_burnt_kg','delay_minutes','delay_cause','region']}[dept.id]||[]).map(p=>`<span style="padding:3px 9px;background:${ac}18;border:1px solid ${ac}44;border-radius:12px;font-size:9px;color:${ac};font-family:var(--fm);">${p}</span>`).join('')}
+        </div>
+      </div>
+      <div class="sc-section" style="margin-top:20px;">
+        <div class="sc-heading" style="font-size:16px;">Alert Thresholds</div>
+        <div class="sc-row"><span class="sc-label">EBIT Loss Alert</span><span style="font-family:var(--fm);font-size:10px;color:var(--red);">EBIT &lt; $0</span></div>
+        <div class="sc-row"><span class="sc-label">Load Factor Warning</span><span style="font-family:var(--fm);font-size:10px;color:var(--amber);">LF &lt; BEP</span></div>
+        <div class="sc-row"><span class="sc-label">Delay Critical</span><span style="font-family:var(--fm);font-size:10px;color:var(--red);">&ge; 60 min</span></div>
+        <div class="sc-row"><span class="sc-label">EU261 Trigger</span><span style="font-family:var(--fm);font-size:10px;color:var(--amber);">&ge; 180 min (non-WX/ATC)</span></div>
+      </div>`;
+  } else {
+    el.innerHTML=`<div class="sc-section"><div class="sc-heading">${section.charAt(0).toUpperCase()+section.slice(1)}</div><div style="color:var(--t3);font-size:11px;font-family:var(--fs);">Coming in a future JOELS update.</div></div>`;
+  }
+
+  // Toggle handlers
+  el.querySelectorAll('.sc-toggle').forEach(tog=>{
+    tog.addEventListener('click',()=>{
+      const key=tog.dataset.key;
+      STATE.settings[key]=!STATE.settings[key];
+      tog.classList.toggle('off',!STATE.settings[key]);
+    });
+  });
+}
+
+document.querySelector('.settings-nav').addEventListener('click',e=>{
+  const item=e.target.closest('.sn-item');
+  if(item&&item.dataset.setting) buildSettingsContent(item.dataset.setting);
+});
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function navigateTo(page) {
+  STATE.currentPage = page;
+  const dept = getDept();
+  const ac = dept.accent;
+
+  // Update sidebar
+  document.querySelectorAll('.sb-item[data-page]').forEach(item=>{
+    const active = item.dataset.page===page;
+    item.classList.toggle('active', active);
+    item.style.color = active ? ac : '';
+    item.style.background = active ? ac+'15' : '';
+    item.style.borderLeftColor = active ? ac : '';
+  });
+
+  // Update breadcrumb
+  const pageNames={dashboard:'Dashboard',flights:'Flights',alerts:'Alerts',query:'Query',whatif:'What-If',compute:'Compute',reports:'Reports',domain:'My Domain',cross:'Cross-Access',settings:'Settings'};
+  document.getElementById('tb-page-name').textContent = pageNames[page]||page;
+
+  // Show page
+  document.querySelectorAll('.page').forEach(p=>{
+    p.classList.toggle('hidden', p.id!=='page-'+page);
+  });
+
+  // Page-specific init
+  if(page==='alerts') renderAlerts();
+  if(page==='flights') renderFlightsTable();
+  if(page==='reports') buildReports();
+  if(page==='settings') buildSettingsContent(STATE.settingSection);
+  if(page==='domain') buildDomainPage();
+  if(page==='cross') buildCrossAccess();
+}
+
+// Sidebar nav click
+document.querySelectorAll('.sb-item[data-page]').forEach(item=>{
+  item.addEventListener('click',()=>navigateTo(item.dataset.page));
+});
+
+// Refresh
+document.getElementById('tb-refresh').addEventListener('click',()=>{
+  loadFleetData();
+  loadAlertsData();
+});
+
+// Change profile
+document.getElementById('sf-exit').addEventListener('click',()=>{
+  STATE.currentDept=null;
+  STATE.fleetData=null;
+  STATE.alertsData=null;
+  STATE.flightResults={};
+  STATE.grantedAccess=new Set();
+  showScreen('dept-select');
+});
+
+/* ═══════════════════════════════════════════
+   SEARCH
+═══════════════════════════════════════════ */
+function buildSearchIndex() {
+  const dept = getDept();
+  const items=[];
+  if(STATE.fleetData) {
+    (STATE.fleetData.top_performing||[]).forEach(f=>items.push({type:'FLT',title:f.flight_number,sub:f.route+' · EBIT '+usd(f.ebit_usd),color:'var(--green)',action:()=>selectFlight(f.flight_number)}));
+    (STATE.fleetData.loss_making||[]).forEach(f=>items.push({type:'FLT',title:f.flight_number,sub:f.route+' · EBIT '+usd(f.ebit_usd),color:'var(--red)',action:()=>selectFlight(f.flight_number)}));
+  }
+  if(STATE.alertsData) {
+    (STATE.alertsData.alerts||[]).forEach((a,i)=>items.push({type:'ALT',title:a.flight_number+' — '+a.severity,sub:a.message,color:a.severity==='CRITICAL'?'var(--red)':a.severity==='WARN'?'var(--amber)':dept.accent,action:()=>{ navigateTo('alerts'); }}));
+  }
+  DEMO_FLIGHTS.forEach(f=>items.push({type:'FLT',title:f.flight_number,sub:f.origin+'→'+f.destination+' '+flightStatus(f).label,color:dept.accent,action:()=>selectFlight(f.flight_number)}));
+  STATE.searchIndex=items;
+}
+
+const searchInput = document.getElementById('search-input');
+const searchDropdown = document.getElementById('search-dropdown');
+const searchClear = document.getElementById('search-clear');
+
+searchInput.addEventListener('input',()=>{
+  const q=searchInput.value.trim().toLowerCase();
+  searchClear.style.display=q?'':'none';
+  if(!q){ searchDropdown.style.display='none'; return; }
+  const results=STATE.searchIndex.filter(item=>item.title.toLowerCase().includes(q)||item.sub.toLowerCase().includes(q)).slice(0,8);
+  if(!results.length){
+    searchDropdown.innerHTML=`<div class="search-no-results">No results for "${q}"</div>`;
+    searchDropdown.style.display='';
+    return;
+  }
+  searchDropdown.innerHTML='';
+  results.forEach(r=>{
+    const div=document.createElement('div');
+    div.className='sd-item';
+    div.innerHTML=`<span class="sd-badge" style="background:${r.color}22;color:${r.color};">${r.type}</span><div><div class="sd-title" style="color:${r.color};">${r.title}</div><div class="sd-sub">${r.sub}</div></div>`;
+    div.addEventListener('click',()=>{ r.action&&r.action(); searchDropdown.style.display='none'; searchInput.value=''; searchClear.style.display='none'; });
+    searchDropdown.appendChild(div);
+  });
+  searchDropdown.style.display='';
+});
+
+searchClear.addEventListener('click',()=>{ searchInput.value=''; searchDropdown.style.display='none'; searchClear.style.display='none'; });
+
+document.addEventListener('click',e=>{ if(!searchInput.contains(e.target)&&!searchDropdown.contains(e.target)) searchDropdown.style.display='none'; });
+
+// Category button
+document.getElementById('tb-cat-btn').addEventListener('click',()=>showFinder());
+
+/* ═══════════════════════════════════════════
+   FEATURE FINDER
+═══════════════════════════════════════════ */
+document.getElementById('sb-burger').addEventListener('click',showFinder);
+
+function showFinder() {
+  const dept = getDept();
+  const ac = dept.accent;
+  const FEATURES = {
+    'Flight Ops': ['Cost pool breakdown','Load factor vs BEP','EBIT per sector','RASK analysis','Delay propagation cost','CG optimisation','Variance detection'],
+    'Fuel':       ['Fuel burn analysis','Fuel hedge P&L','Tankering decision','CORSIA offset calc','CG fuel saving','Fuel price sensitivity'],
+    'Revenue':    ['RASK by route','Yield analysis','Fare dilution','Load factor BEP','What-if pricing','Ancillary revenue'],
+    'Finance':    ['Fleet P&L summary','EBIT margin','RASK vs CASK spread','Route profitability','Cost breakdown','Budget variance'],
+    'Network':    ['EU261 liability','Delay propagation','Slot recovery','Network EBIT impact','Force majeure','Reactionary chain'],
+    'Crew':       ['Crew cost per sector','FTL status','Positioning cost','Duty limit check','Rotation analysis'],
+    'Carbon':     ['CO2 emissions','CORSIA offset','EU-ETS cost','Carbon intensity','Carbon per route'],
+    'Maintenance':['Weibull RUL','Component risk','Maintenance reserve','Unscheduled risk','AOG probability'],
+    'Meteo':      ['WX delay classification','Force majeure','Fuel burn WX impact','De-icing cost','WX NOTAM impact'],
+    'Customer':   ['EU261 exposure','Compensation schedule','Disruption comms','Duty of care cost'],
+  };
+  const overlay = document.createElement('div');
+  overlay.className='finder-overlay';
+  const cats=Object.keys(FEATURES);
+  const recentItems=['RASK analysis for LO001','EU261 liability calculator','Tankering decision LO023','Fleet P&L summary'];
+  const popularItems={
+    dispatch:['Cost pool breakdown','Load factor vs BEP','Delay propagation cost','CG optimisation'],
+    fuel:['Fuel hedge P&L','Tankering decision','CORSIA offset calc','Fuel price sensitivity'],
+    revenue:['RASK by route','Fare dilution','Load factor BEP','What-if pricing'],
+    finance:['Fleet P&L summary','EBIT margin','Route profitability','RASK vs CASK spread'],
+    network:['EU261 liability','Delay propagation','Reactionary chain','Slot recovery'],
+    crew:['Crew cost per sector','FTL status','Positioning cost','Duty limit check'],
+    ground:['Ground handling cost','Landing fees','Cargo revenue','Catering analysis'],
+    customer:['EU261 exposure','Compensation schedule','Duty of care cost'],
+    meteo:['WX delay classification','Force majeure','Fuel burn WX impact'],
+  };
+
+  overlay.innerHTML=`
+    <div class="finder-box">
+      <div class="finder-head">
+        <div class="finder-title">Feature Finder</div>
+        <div class="finder-close">×</div>
+      </div>
+      <div class="finder-search-wrap">
+        <span class="finder-si">⌕</span>
+        <input type="text" id="finder-input" placeholder="Search features, parameters, data points..." autofocus/>
+      </div>
+      <div class="finder-cats-lbl">BROWSE BY CATEGORY</div>
+      <div class="finder-cats">
+        ${cats.map((c,i)=>`<div class="finder-cat" data-cat="${c}"><div class="fc-icon">${['✈','⛽','📈','💼','🌐','👨‍✈️','🌿','🔧','🌩','🎧'][i]||'●'}</div><div class="fc-name">${c}</div></div>`).join('')}
+      </div>
+      <div class="finder-lists" id="finder-lists">
+        <div class="finder-list">
+          <div class="fl-title">RECENTLY ACCESSED</div>
+          ${recentItems.map(item=>`<div class="fl-item"><span class="fl-arrow" style="color:${ac};">→</span><span class="fl-item-text">${item}</span><span class="fl-dept">—</span></div>`).join('')}
+        </div>
+        <div class="finder-list">
+          <div class="fl-title">POPULAR IN ${dept.short}</div>
+          ${(popularItems[STATE.currentDept]||recentItems).map(item=>`<div class="fl-item"><span class="fl-arrow" style="color:${ac};">→</span><span class="fl-item-text">${item}</span><span class="fl-dept">—</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+  overlay.querySelector('.finder-close').addEventListener('click',()=>overlay.remove());
+  overlay.addEventListener('click',e=>{ if(e.target===overlay) overlay.remove(); });
+
+  overlay.querySelectorAll('.finder-cat').forEach(cat=>{
+    cat.addEventListener('click',()=>{
+      overlay.querySelectorAll('.finder-cat').forEach(c=>c.classList.remove('active'));
+      cat.classList.add('active');
+      const catName=cat.dataset.cat;
+      const items=FEATURES[catName]||[];
+      const listsEl=overlay.querySelector('#finder-lists');
+      listsEl.innerHTML=`
+        <div class="finder-list">
+          <div class="fl-title">${catName.toUpperCase()}</div>
+          ${items.map(item=>`<div class="fl-item"><span class="fl-arrow" style="color:${ac};">→</span><span class="fl-item-text">${item}</span></div>`).join('')}
+        </div>
+        <div class="finder-list">
+          <div class="fl-title">POPULAR IN ${dept.short}</div>
+          ${(popularItems[STATE.currentDept]||[]).map(item=>`<div class="fl-item"><span class="fl-arrow" style="color:${ac};">→</span><span class="fl-item-text">${item}</span></div>`).join('')}
+        </div>
+      `;
+      listsEl.querySelectorAll('.fl-item').forEach(item=>{
+        item.addEventListener('click',()=>{
+          const text=item.querySelector('.fl-item-text').textContent;
+          overlay.remove();
+          document.getElementById('query-input').value=text;
+          navigateTo('query');
+          setTimeout(runQuery,200);
+        });
+      });
+    });
+  });
+
+  // Finder search
+  const finderInput = overlay.querySelector('#finder-input');
+  finderInput.addEventListener('input',()=>{
+    const q=finderInput.value.toLowerCase();
+    const allItems=[...Object.values(FEATURES).flat()];
+    const filtered=allItems.filter(x=>x.toLowerCase().includes(q)).slice(0,12);
+    const listsEl=overlay.querySelector('#finder-lists');
+    if(!q){ listsEl.innerHTML=''; return; }
+    listsEl.innerHTML=`<div class="finder-list" style="grid-column:1/-1;">
+      <div class="fl-title">RESULTS FOR "${q}"</div>
+      ${filtered.map(item=>`<div class="fl-item"><span class="fl-arrow" style="color:${ac};">→</span><span class="fl-item-text">${item}</span></div>`).join('')}
+      ${!filtered.length?'<div style="color:var(--t3);font-size:10px;font-family:var(--fs);">No matching features found</div>':''}
+    </div>`;
+    listsEl.querySelectorAll('.fl-item').forEach(item=>{
+      item.addEventListener('click',()=>{
+        const text=item.querySelector('.fl-item-text').textContent;
+        overlay.remove();
+        document.getElementById('query-input').value=text;
+        navigateTo('query');
+        setTimeout(runQuery,200);
+      });
+    });
+  });
+
+  document.body.appendChild(overlay);
+  setTimeout(()=>finderInput.focus(),50);
+}
+
+/* ═══════════════════════════════════════════
+   JOELS GPT POPUP
+═══════════════════════════════════════════ */
+document.getElementById('gpt-open-btn').addEventListener('click',openGPT);
+
+function openGPT() {
+  if(document.getElementById('gpt-popup-el')) {
+    // If already open, focus the input
+    const existing = document.getElementById('gpt-input');
+    if(existing) existing.focus();
+    return;
+  }
+  const dept = getDept();
+  const ac = dept.accent;
+  const suggestions=[
+    'Why is LO056 loss-making?',
+    'What is our EU261 exposure today?',
+    'Should we tanker on LO023?',
+    'Give me a '+dept.short.toLowerCase()+' briefing',
+  ];
+  const popup=document.createElement('div');
+  popup.className='gpt-popup';
+  popup.id='gpt-popup-el';
+  popup.innerHTML=`
+    <div class="gpt-p-head" id="gpt-drag-handle">
+      <div class="gpt-p-title">
+        <span style="font-size:18px;">🤖</span>
+        <div>
+          <div class="gpt-p-name" style="color:${ac};">JOELS GPT</div>
+          <div class="gpt-p-sub">JOINT OPERATIONS ECONOMICS LOGISTICS SYSTEM</div>
+        </div>
+      </div>
+      <div class="gpt-p-controls">
+        <span class="gpt-p-ctrl" id="gpt-min" title="Minimise">─</span>
+        <span class="gpt-p-ctrl" id="gpt-close" title="Close">×</span>
+      </div>
+    </div>
+    <div class="gpt-p-body" id="gpt-body">
+      <div class="gpt-messages" id="gpt-messages">
+        <div class="gpt-hello">Hello, ${document.getElementById('ss-id').textContent}.<br/>How can I help you today?</div>
+        <div class="gpt-sug-lbl">SUGGESTED</div>
+        <div class="gpt-sugs" id="gpt-sugs">
+          ${suggestions.map(s=>`<button class="gpt-sug">${s}</button>`).join('')}
+        </div>
+      </div>
+      <div class="gpt-rule"></div>
+      <div class="gpt-input-area">
+        <div class="gpt-input-row">
+          <input class="gpt-input" id="gpt-input" type="text" placeholder="Ask anything about your operations..." autocomplete="off"/>
+          <button class="gpt-send" id="gpt-send">↑</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Close — remove popup completely
+  popup.querySelector('#gpt-close').addEventListener('click', e => {
+    e.stopPropagation();
+    popup.remove();
+  });
+
+  // Minimise — toggle body visibility only
+  popup.querySelector('#gpt-min').addEventListener('click', e => {
+    e.stopPropagation();
+    popup.classList.toggle('minimized');
+    const ctrl = popup.querySelector('#gpt-min');
+    ctrl.textContent = popup.classList.contains('minimized') ? '□' : '─';
+    ctrl.title = popup.classList.contains('minimized') ? 'Restore' : 'Minimise';
+  });
+
+  // Suggestion chips — click fills input and submits, then hides suggestions
+  popup.querySelectorAll('.gpt-sug').forEach(s=>{
+    s.addEventListener('click', e => {
+      e.stopPropagation();
+      const inp = popup.querySelector('#gpt-input');
+      inp.value = s.textContent;
+      // Hide suggestion box after first use
+      const sugsEl = popup.querySelector('#gpt-sugs');
+      const lblEl = popup.querySelector('.gpt-sug-lbl');
+      const helloEl = popup.querySelector('.gpt-hello');
+      if(sugsEl) sugsEl.style.display='none';
+      if(lblEl) lblEl.style.display='none';
+      if(helloEl) helloEl.style.display='none';
+      handleGPTSubmit(popup);
+    });
+  });
+
+  // Send button and Enter key — MUST refocus input after submit
+  const doSend = () => handleGPTSubmit(popup);
+  popup.querySelector('#gpt-send').addEventListener('click', e => { e.stopPropagation(); doSend(); });
+  popup.querySelector('#gpt-input').addEventListener('keydown', e => {
+    if(e.key==='Enter') { e.preventDefault(); doSend(); }
+  });
+
+  // Drag logic — only fires when dragging from header, doesn't steal focus
+  const handle = popup.querySelector('#gpt-drag-handle');
+  let dragging=false, ox=0, oy=0;
+  handle.addEventListener('mousedown', e => {
+    if(e.target.classList.contains('gpt-p-ctrl')) return; // don't drag when clicking controls
+    dragging=true;
+    ox=e.clientX-popup.offsetLeft;
+    oy=e.clientY-popup.offsetTop;
+    e.preventDefault();
+  });
+  document.addEventListener('mousemove', e => {
+    if(!dragging) return;
+    const x = Math.max(0, Math.min(window.innerWidth-popup.offsetWidth, e.clientX-ox));
+    const y = Math.max(0, Math.min(window.innerHeight-popup.offsetHeight, e.clientY-oy));
+    popup.style.left=x+'px';
+    popup.style.bottom='auto';
+    popup.style.top=y+'px';
+    popup.style.right='auto';
+  });
+  document.addEventListener('mouseup', ()=>{ dragging=false; });
+
+  document.body.appendChild(popup);
+  // Focus input after popup opens
+  setTimeout(()=>{ const inp=popup.querySelector('#gpt-input'); if(inp) inp.focus(); }, 80);
+}
+
+async function handleGPTSubmit(popup) {
+  const input = popup.querySelector('#gpt-input');
+  const q = input.value.trim();
+  if(!q) return;
+  input.value='';
+
+  const dept = getDept();
+  const ac = dept.accent;
+  const messagesEl = popup.querySelector('#gpt-messages');
+
+  // Hide hello/suggestions after first real message
+  const helloEl = popup.querySelector('.gpt-hello');
+  const sugsEl = popup.querySelector('#gpt-sugs');
+  const lblEl = popup.querySelector('.gpt-sug-lbl');
+  if(helloEl) helloEl.style.display='none';
+  if(sugsEl) sugsEl.style.display='none';
+  if(lblEl) lblEl.style.display='none';
+
+  // User message
+  const userMsg = document.createElement('div');
+  userMsg.className = 'gpt-msg-user';
+  userMsg.textContent = '▸ ' + q;
+  messagesEl.appendChild(userMsg);
+
+  // Thinking indicator with animated dots
+  const thinkingMsg = document.createElement('div');
+  thinkingMsg.className = 'gpt-msg-thinking';
+  thinkingMsg.innerHTML = `<span style="font-size:9px;letter-spacing:0.08em;color:${ac};font-family:var(--fs);">JOELS GPT</span><div class="gpt-think-dots"><span></span><span></span><span></span></div>`;
+  messagesEl.appendChild(thinkingMsg);
+
+  // Scroll to bottom
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  // Refocus input immediately so user can keep typing
+  input.focus();
+
+  // Call real JOELS GPT backend (Layer 4 — Claude API)
+  try {
+    const dept = getDept();
+    const payload = {
+      department: dept.id,
+      question: q
+    };
+
+    const res = await fetch('http://localhost:8001/api/v2/gpt/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    thinkingMsg.remove();
+
+    if(!res.ok) {
+      const err = await res.json().catch(()=>({detail:'Unknown error'}));
+      const errMsg = document.createElement('div');
+      errMsg.className = 'gpt-msg-bot';
+      errMsg.style.borderLeft = `2px solid var(--red)`;
+      errMsg.innerHTML = `<div style="font-size:8px;letter-spacing:0.1em;color:var(--red);font-family:var(--fs);margin-bottom:6px;font-weight:600;">JOELS GPT — ERROR</div>
+        <span style="color:var(--red);">⚠ ${err.detail || 'API error ' + res.status}</span>`;
+      messagesEl.appendChild(errMsg);
+    } else {
+      const data = await res.json();
+      const answer = data.answer || '';
+
+      // Detect if response is complex (has tables, headers, or long analysis)
+      const isComplex = (
+        answer.includes('|') ||
+        answer.includes('##') ||
+        answer.includes('###') ||
+        answer.split('\n').length > 12 ||
+        answer.length > 600
+      );
+
+      const tokenInfo = data.usage
+        ? `${data.usage.total_tokens} tokens · ${Math.round(data.processing_ms)}ms · ${data.model}`
+        : '';
+
+      if (isComplex) {
+        // Show short summary in chat + "View Analysis" button
+        const preview = answer.split('\n').filter(l => l.trim() && !l.startsWith('#') && !l.startsWith('|') && !l.startsWith('-')).slice(0,2).join(' ').substring(0, 160);
+
+        // Store answer data safely — avoids innerHTML injection issues
+        const analysisId = 'analysis_' + Date.now();
+        window._joelsAnalysisStore = window._joelsAnalysisStore || {};
+        window._joelsAnalysisStore[analysisId] = {
+          answer: answer,
+          deptShort: dept.short,
+          deptIcon: dept.icon,
+          accent: ac,
+          tokenInfo: tokenInfo
+        };
+
+        const botMsg = document.createElement('div');
+        botMsg.className = 'gpt-msg-bot';
+        botMsg.style.borderLeft = `2px solid ${ac}`;
+
+        const viewBtn = document.createElement('button');
+        viewBtn.textContent = '↗ View Full Analysis';
+        viewBtn.style.cssText = `padding:6px 14px;background:${ac};color:var(--void);border:none;border-radius:4px;font-size:10px;font-weight:600;cursor:pointer;font-family:var(--fs);letter-spacing:0.03em;margin-top:8px;display:block;`;
+        viewBtn.addEventListener('click', () => {
+          const d = window._joelsAnalysisStore[analysisId];
+          if(d) openAnalysisPopup(d.answer, d.deptShort, d.deptIcon, d.accent, d.tokenInfo);
+        });
+
+        const header = document.createElement('div');
+        header.style.cssText = `font-size:8px;letter-spacing:0.08em;color:${ac};font-family:var(--fs);margin-bottom:6px;font-weight:600;`;
+        header.textContent = `JOELS GPT — ${dept.short}`;
+
+        const previewEl = document.createElement('div');
+        previewEl.style.cssText = `font-size:11px;color:var(--t2);line-height:1.6;margin-bottom:4px;`;
+        previewEl.textContent = (preview || 'Analysis complete.') + (preview.length >= 160 ? '...' : '');
+
+        const metaEl = document.createElement('div');
+        metaEl.style.cssText = `font-size:8px;color:var(--t3);margin-top:8px;font-family:var(--fs);`;
+        metaEl.textContent = tokenInfo;
+
+        botMsg.appendChild(header);
+        botMsg.appendChild(previewEl);
+        botMsg.appendChild(viewBtn);
+        botMsg.appendChild(metaEl);
+        messagesEl.appendChild(botMsg);
+
+      } else {
+        // Short answer — show directly in chat
+        const formatted = answer
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n\n/g, '<br><br>')
+          .replace(/\n/g, '<br>');
+
+        const botMsg = document.createElement('div');
+        botMsg.className = 'gpt-msg-bot';
+        botMsg.style.borderLeft = `2px solid ${ac}`;
+        botMsg.innerHTML = `
+          <div style="font-size:8px;letter-spacing:0.08em;color:${ac};font-family:var(--fs);margin-bottom:6px;font-weight:600;">JOELS GPT — ${dept.short}</div>
+          <div style="font-size:11px;line-height:1.7;">${formatted}</div>
+          <div style="font-size:8px;color:var(--t3);margin-top:8px;font-family:var(--fs);">${tokenInfo}</div>`;
+        messagesEl.appendChild(botMsg);
+      }
+    }
+
+  } catch(e) {
+    thinkingMsg.remove();
+    const errMsg = document.createElement('div');
+    errMsg.className = 'gpt-msg-bot';
+    errMsg.style.borderLeft = `2px solid var(--red)`;
+    errMsg.innerHTML = `<div style="font-size:8px;letter-spacing:0.1em;color:var(--red);font-family:var(--fs);margin-bottom:6px;font-weight:600;">JOELS GPT — CONNECTION ERROR</div>
+      <span style="color:var(--red);">⚠ Could not reach JOELS backend. Make sure the server is running on port 8000.</span>`;
+    messagesEl.appendChild(errMsg);
+  }
+
+  // Scroll to show new response and keep focus
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+  input.focus();
+}
+
+// generateGPTResponse removed — Layer 4 Claude API handles all responses
+
+
+/* ═══════════════════════════════════════════
+   JOELS GPT ANALYSIS POPUP RENDERER
+═══════════════════════════════════════════ */
+function openAnalysisPopup(answer, deptShort, deptIcon, accent, tokenInfo) {
+  document.querySelectorAll('.analysis-popup-overlay,.analysis-popup').forEach(function(e){e.remove();});
+
+  function parseMarkdown(text) {
+    var lines = text.split('\n');
+    var html = '';
+    var inTable = false;
+    var firstTableRow = true;
+
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var trimmed = line.trim();
+
+      if (line.startsWith('## ')) {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+        html += '<h2>' + line.slice(3) + '</h2>';
+
+      } else if (line.startsWith('### ')) {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+        html += '<h3>' + line.slice(4) + '</h3>';
+
+      } else if (line.startsWith('# ')) {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+        html += '<h2 style="font-size:16px;">' + line.slice(2) + '</h2>';
+
+      } else if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+        if (trimmed.replace(/[|\-:\s]/g,'').length === 0) { firstTableRow = false; continue; }
+        var cells = line.split('|').filter(function(c){return c.trim() !== '';});
+        if (!inTable) {
+          html += '<table class="ap-table"><thead><tr>';
+          cells.forEach(function(c){ html += '<th>' + c.trim() + '</th>'; });
+          html += '</tr></thead><tbody>';
+          inTable = true;
+          firstTableRow = true;
+        } else {
+          html += '<tr>';
+          cells.forEach(function(c, idx) {
+            var val = c.trim().replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            var cls = '';
+            if (val.indexOf('−') > -1 || val.indexOf('Loss') > -1) cls = 'neg';
+            else if (val.startsWith('-') && idx > 0) cls = 'neg';
+            else if (val.indexOf('Profit') > -1) cls = 'pos';
+            else if (val.indexOf('Warn') > -1 || val.indexOf('Monitor') > -1) cls = 'warn';
+            else if (idx > 0 && (val.indexOf('$') > -1 || val.indexOf('%') > -1 || val.indexOf('€') > -1)) cls = 'num';
+            html += '<td class="' + cls + '">' + val + '</td>';
+          });
+          html += '</tr>';
+        }
+
+      } else if (line.startsWith('---')) {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+        html += '<hr style="border:none;border-top:1px solid var(--b1);margin:14px 0;">';
+
+      } else if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+        var val = trimmed.slice(2).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        html += '<p style="margin:4px 0;padding-left:12px;border-left:2px solid var(--b2);">• ' + val + '</p>';
+
+      } else if (/^\d+\.\s/.test(trimmed)) {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+        var val = trimmed.replace(/^\d+\.\s*/, '').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        html += '<p style="margin:4px 0 4px 8px;">' + val + '</p>';
+
+      } else if (trimmed === '') {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+
+      } else if (trimmed) {
+        if (inTable) { html += '</tbody></table>'; inTable = false; }
+        var val = line.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+        html += '<p>' + val + '</p>';
+      }
+    }
+    if (inTable) html += '</tbody></table>';
+    return html;
+  }
+
+  var parsedHTML = parseMarkdown(answer);
+
+  var overlay = document.createElement('div');
+  overlay.className = 'analysis-popup-overlay';
+  overlay.addEventListener('click', function(){
+    overlay.remove();
+    var p = document.querySelector('.analysis-popup');
+    if(p) p.remove();
+  });
+  document.body.appendChild(overlay);
+
+  var popup = document.createElement('div');
+  popup.className = 'analysis-popup';
+
+  var head = document.createElement('div');
+  head.className = 'ap-head';
+  head.innerHTML = '<div class="ap-title"><span class="ap-icon">' + deptIcon + '</span><div><div class="ap-name" style="color:' + accent + ';">JOELS GPT Analysis</div><div class="ap-dept">' + deptShort + ' DEPARTMENT</div></div></div><div class="ap-actions"></div>';
+
+  var copyBtn = document.createElement('button');
+  copyBtn.className = 'ap-btn ap-btn-copy';
+  copyBtn.textContent = 'Copy';
+  copyBtn.addEventListener('click', function(){
+    var bodyEl = popup.querySelector('.ap-body');
+    if(bodyEl) navigator.clipboard.writeText(bodyEl.innerText).then(function(){
+      copyBtn.textContent = 'Copied!';
+      setTimeout(function(){ copyBtn.textContent = 'Copy'; }, 1500);
+    });
+  });
+
+  var closeBtn = document.createElement('button');
+  closeBtn.className = 'ap-close';
+  closeBtn.textContent = '×';
+  closeBtn.addEventListener('click', function(){
+    overlay.remove();
+    popup.remove();
+  });
+
+  head.querySelector('.ap-actions').appendChild(copyBtn);
+  head.querySelector('.ap-actions').appendChild(closeBtn);
+
+  var body = document.createElement('div');
+  body.className = 'ap-body';
+  body.innerHTML = parsedHTML;
+
+  var footer = document.createElement('div');
+  footer.className = 'ap-footer';
+
+  var meta = document.createElement('span');
+  meta.className = 'ap-meta';
+  meta.textContent = tokenInfo;
+
+  var backBtn = document.createElement('button');
+  backBtn.className = 'ap-chat-btn';
+  backBtn.style.background = accent;
+  backBtn.textContent = '← Back to Chat';
+  backBtn.addEventListener('click', function(){
+    overlay.remove();
+    popup.remove();
+    var inp = document.getElementById('gpt-input');
+    if(inp) inp.focus();
+  });
+
+  footer.appendChild(meta);
+  footer.appendChild(backBtn);
+  popup.appendChild(head);
+  popup.appendChild(body);
+  popup.appendChild(footer);
+  document.body.appendChild(popup);
+}
+
+/* ═══════════════════════════════════════════
+   KEYBOARD SHORTCUTS
+═══════════════════════════════════════════ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') {
+    document.querySelectorAll('.popup-overlay,.pin-overlay,.finder-overlay').forEach(el=>el.remove());
+    document.getElementById('search-dropdown').style.display='none';
+    // Also close GPT popup on Escape (unless user is typing in it)
+    const gptPopup = document.getElementById('gpt-popup-el');
+    if(gptPopup && document.activeElement !== gptPopup.querySelector('#gpt-input')) {
+      gptPopup.remove();
+    }
+  }
+  if(e.key==='m'&&!e.ctrlKey&&!e.metaKey&&document.activeElement.tagName!=='INPUT') showFinder();
+});
+
+/* ═══════════════════════════════════════════
+   ALERT BELL CLICK
+═══════════════════════════════════════════ */
+document.getElementById('tb-bell-wrap').addEventListener('click',()=>navigateTo('alerts'));
+
+</script>
+</body>
+</html>

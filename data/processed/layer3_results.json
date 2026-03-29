@@ -1,0 +1,280 @@
+{
+  "lightgbm": {
+    "model": "LightGBM",
+    "task": "regression",
+    "n_obs": 160,
+    "metrics": {
+      "rmse": 14420.505943,
+      "mae": 8743.181236,
+      "r_squared": 0.9518,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    "feature_importance": {
+      "avg_fare": 0.1402,
+      "delay": 0.1402,
+      "lf": 0.1215,
+      "rask": 0.1098,
+      "fuel_burn": 0.0771,
+      "ancillary": 0.0724,
+      "block_hr": 0.0701,
+      "fuel_cost": 0.0678,
+      "cargo": 0.0654,
+      "crew_cost": 0.0654,
+      "fuel_price": 0.0491,
+      "distance": 0.021
+    },
+    "hyperparams": {
+      "n_estimators": 100,
+      "max_depth": 5,
+      "learning_rate": 0.06
+    },
+    "diagnostics": {
+      "train_r2": 0.9518,
+      "train_rmse": 14420.505943,
+      "val_r2": 0.9283,
+      "val_rmse": 12423.411007
+    },
+    "alerts": []
+  },
+  "xgboost": {
+    "model": "XGBoost",
+    "task": "regression",
+    "n_obs": 160,
+    "metrics": {
+      "rmse": 7677.432255,
+      "mae": 4052.231812,
+      "r_squared": 0.9863,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    "feature_importance": {
+      "delay": 0.3015,
+      "rask": 0.132,
+      "crew_cost": 0.0835,
+      "avg_fare": 0.0811,
+      "distance": 0.0678,
+      "fuel_burn": 0.0666,
+      "lf": 0.0642,
+      "cargo": 0.0484,
+      "fuel_cost": 0.0484,
+      "fuel_price": 0.0363,
+      "block_hr": 0.0351,
+      "ancillary": 0.0351
+    },
+    "hyperparams": {
+      "n_estimators": 70,
+      "max_depth": 5,
+      "learning_rate": 0.08,
+      "lambda": 1.5,
+      "alpha": 0.1,
+      "gamma": 0.1
+    },
+    "diagnostics": {
+      "train_r2": 0.9863,
+      "val_r2": 0.8979,
+      "val_rmse": 14829.344493
+    },
+    "alerts": []
+  },
+  "stacking": {
+    "model": "StackingEnsemble",
+    "task": "regression",
+    "n_obs": 160,
+    "metrics": {
+      "rmse": 8201.395009,
+      "mae": 5951.023036,
+      "r_squared": 0.9844,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    "feature_importance": {},
+    "hyperparams": {
+      "n_folds": 2,
+      "meta_alpha": 0.1,
+      "base_learners": [
+        "LightGBM",
+        "XGBoost",
+        "RandomForest",
+        "Ridge"
+      ]
+    },
+    "diagnostics": {
+      "train_r2": 0.9844,
+      "n_base_learners": 4
+    },
+    "alerts": []
+  },
+  "optuna": {
+    "model": "OptunaTPE",
+    "best_params": {
+      "n_estimators": 254,
+      "max_depth": 4,
+      "learning_rate": 0.2228292225248638,
+      "min_child_samples": 7,
+      "reg_lambda": 8.180088925163268,
+      "subsample": 1.0,
+      "colsample": 0.6489345038146355
+    },
+    "best_cv_rmse": 20646.0595,
+    "n_trials": 15,
+    "improvement_pct": 40.36,
+    "elapsed_s": 109.83,
+    "alerts": []
+  },
+  "shap": {
+    "model": "SHAP",
+    "base_value": 58204.073949,
+    "global_importance": {
+      "avg_fare": 10700.2644,
+      "fuel_burn": 7863.5452,
+      "rask": 6178.1307,
+      "crew_cost": 5713.8394,
+      "distance": 5017.9362,
+      "block_hr": 4720.2182,
+      "delay": 3615.5309,
+      "lf": 2741.2111,
+      "fuel_cost": 2213.616,
+      "cargo": 1020.891,
+      "fuel_price": 989.7293,
+      "ancillary": 984.787
+    },
+    "top_features": [
+      "avg_fare",
+      "fuel_burn",
+      "rask",
+      "crew_cost",
+      "distance"
+    ],
+    "alerts": []
+  },
+  "conformal": {
+    "model": "ConformalPrediction",
+    "alpha": 0.1,
+    "coverage_target": 0.9,
+    "empirical_coverage": 0.925,
+    "q_hat": 27246.875064,
+    "mean_interval_width": 54493.7501,
+    "alerts": []
+  },
+  "prophet": {
+    "model": "ProphetForecast",
+    "n_obs": 200,
+    "horizon": 14,
+    "rmse_insample": 0.0,
+    "mae_insample": 0.0,
+    "n_changepoints": 20,
+    "forecast_last": 223272.2624,
+    "alerts": []
+  },
+  "isolation_forest": {
+    "model": "IsolationForest_v2",
+    "n_anomalies": 10,
+    "contamination": 0.05,
+    "threshold_score": 0.5963,
+    "anomaly_rate": 0.05,
+    "alerts": [
+      "ANOMALY_FEATURES: top contributing features = ['fuel_cost', 'fuel_burn']"
+    ]
+  },
+  "online_learning": {
+    "model": "OnlineLearning",
+    "n_updates": 200,
+    "current_rmse": 83190.943843,
+    "current_mae": 64985.870318,
+    "drift_detected": true,
+    "n_drifts": 100,
+    "alerts": [
+      "FREQUENT_DRIFT: 100 drifts detected \u2014 data distribution may be non-stationary"
+    ]
+  },
+  "rf_classifier": {
+    "model": "RF_Classifier_v2",
+    "task": "classification",
+    "n_obs": 160,
+    "metrics": {
+      "rmse": 0.0,
+      "mae": 0.0,
+      "r_squared": 0.0,
+      "accuracy": 0.9563,
+      "f1": 0.7022
+    },
+    "feature_importance": {
+      "block_hr": 0.1053,
+      "lf": 0.0958,
+      "fuel_cost": 0.0936,
+      "fuel_burn": 0.0892,
+      "crew_cost": 0.0892,
+      "fuel_price": 0.0855,
+      "delay": 0.0848,
+      "ancillary": 0.0826,
+      "avg_fare": 0.0819,
+      "cargo": 0.0782,
+      "rask": 0.0724,
+      "distance": 0.0417
+    },
+    "hyperparams": {
+      "n_trees": 60,
+      "max_depth": 8,
+      "max_features": 3,
+      "class_weight": "balanced"
+    },
+    "diagnostics": {
+      "oob_score": 0.8506,
+      "n_classes": 4,
+      "class_distribution": {
+        "Loss": 16,
+        "Marginal": 0,
+        "Healthy": 18,
+        "HighPerform": 126
+      }
+    },
+    "alerts": []
+  },
+  "gbt_v2": {
+    "model": "GBT_v2",
+    "task": "classification",
+    "n_obs": 160,
+    "metrics": {
+      "rmse": 0.0,
+      "mae": 0.0,
+      "r_squared": 0.0,
+      "accuracy": 0.9563,
+      "f1": 0.8934
+    },
+    "feature_importance": {
+      "block_hr": 0.2332,
+      "delay": 0.2102,
+      "lf": 0.1007,
+      "distance": 0.0954,
+      "cargo": 0.0936,
+      "avg_fare": 0.0901,
+      "fuel_cost": 0.0442,
+      "fuel_price": 0.0406,
+      "fuel_burn": 0.0353,
+      "ancillary": 0.0283,
+      "rask": 0.0265,
+      "crew_cost": 0.0018
+    },
+    "hyperparams": {
+      "n_estimators": 50,
+      "max_depth": 3,
+      "learning_rate": 0.1,
+      "n_classes_effective": 3
+    },
+    "diagnostics": {
+      "train_accuracy": 0.9563,
+      "classes_present": [
+        0,
+        2,
+        3
+      ],
+      "class_distribution": {
+        "0": 16,
+        "2": 18,
+        "3": 126
+      }
+    },
+    "alerts": []
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "OLS_HC3": {
+    "model": "OLS_HC3",
+    "n_obs": 300,
+    "params": {
+      "intercept": 0.008251,
+      "distance_km": -9e-06,
+      "load_factor": 0.073655,
+      "fuel_price_usd_per_kg": 0.070338
+    },
+    "p_values": {
+      "intercept": 0.863201,
+      "distance_km": 0.0,
+      "load_factor": 0.074452,
+      "fuel_price_usd_per_kg": 0.100262
+    },
+    "r_squared": 0.2742,
+    "adj_r_squared": 0.2668,
+    "f_stat": 37.266,
+    "f_pvalue": 0.0,
+    "aic": -913.68,
+    "significant_at_5pct": [
+      "distance_km"
+    ],
+    "diagnostics": {
+      "breusch_pagan_stat": 38.3465,
+      "breusch_pagan_pval": 0.0,
+      "heteroskedastic": true,
+      "n_significant_5pct": "1"
+    },
+    "alerts": [
+      "HETEROSKEDASTICITY: Breusch-Pagan p=0.0000 \u2014 HC3 SEs applied"
+    ]
+  },
+  "PanelFE": {
+    "model": "PanelFE",
+    "n_obs": 300,
+    "params": {
+      "distance_km": -2e-06,
+      "load_factor": 0.075437,
+      "fuel_price_usd_per_kg": 0.052508
+    },
+    "p_values": {
+      "distance_km": 6.6e-05,
+      "load_factor": 0.113828,
+      "fuel_price_usd_per_kg": 0.283555
+    },
+    "r_squared": 0.0203,
+    "adj_r_squared": -2.0014,
+    "f_stat": 2.0067,
+    "f_pvalue": 0.113134,
+    "aic": -936.05,
+    "significant_at_5pct": [
+      "distance_km"
+    ],
+    "diagnostics": {
+      "n_entities": 7,
+      "df_resid": 291,
+      "r2_within": 0.0203,
+      "r2_overall": -2.0014,
+      "cluster_se": true,
+      "two_way_fe": true
+    },
+    "alerts": []
+  },
+  "Hausman": {
+    "chi2": 0.0,
+    "p": 1.0,
+    "recommendation": "RE"
+  },
+  "IV_2SLS": {
+    "R2": 0.5669265161817485,
+    "first_stage_F": 702039416129.5747,
+    "weak": false
+  },
+  "QuantileReg": {
+    "model": "QuantileRegression",
+    "n_obs": 300,
+    "quantiles_fitted": [
+      0.05,
+      0.25,
+      0.5,
+      0.75,
+      0.95
+    ],
+    "results": [
+      {
+        "q": 0.05,
+        "params": {
+          "intercept": 0.038528,
+          "distance_km": -3e-06,
+          "load_factor": 0.016202,
+          "fuel_price_usd_per_kg": 0.015415
+        },
+        "pseudo_r2": 0.1566
+      },
+      {
+        "q": 0.25,
+        "params": {
+          "intercept": 0.050182,
+          "distance_km": -3e-06,
+          "load_factor": 0.005067,
+          "fuel_price_usd_per_kg": 0.022136
+        },
+        "pseudo_r2": 0.1989
+      },
+      {
+        "q": 0.5,
+        "params": {
+          "intercept": 0.058945,
+          "distance_km": -4e-06,
+          "load_factor": 0.003431,
+          "fuel_price_usd_per_kg": 0.021121
+        },
+        "pseudo_r2": 0.1989
+      },
+      {
+        "q": 0.75,
+        "params": {
+          "intercept": 0.061946,
+          "distance_km": -5e-06,
+          "load_factor": 0.017359,
+          "fuel_price_usd_per_kg": 0.024994
+        },
+        "pseudo_r2": 0.1588
+      },
+      {
+        "q": 0.95,
+        "params": {
+          "intercept": 0.295744,
+          "distance_km": -2.5e-05,
+          "load_factor": 0.005906,
+          "fuel_price_usd_per_kg": 0.018501
+        },
+        "pseudo_r2": 0.4197
+      }
+    ],
+    "alerts": []
+  },
+  "RidgeElasticity": {
+    "model": "RidgeElasticity",
+    "alpha_ridge": 1.0,
+    "log_spec": true,
+    "elasticities": {
+      "fare": 0.5537,
+      "fuel": 0.0103,
+      "dist": 0.0494
+    },
+    "params": {
+      "fare": 0.55368,
+      "fuel": 0.010263,
+      "dist": 0.049356
+    },
+    "r_squared": 0.5418,
+    "r_squared_cv": 0.5291,
+    "alerts": [
+      "INELASTIC: fuel=0.010",
+      "INELASTIC: dist=0.049"
+    ]
+  },
+  "DoubleML": {
+    "model": "DoubleML",
+    "theta": 0.12622,
+    "se": 0.006242,
+    "t_stat": 20.2212,
+    "p_value": 0.0,
+    "ci_95": [
+      0.114,
+      0.1385
+    ],
+    "r2_y_nuisance": 0.1371,
+    "r2_d_nuisance": -0.0244,
+    "alerts": [
+      "WEAK_FIRST_STAGE: R\u00b2(D~W)=-0.024 \u2014 treatment may not be well-predicted by controls",
+      "SIGNIFICANT_CAUSAL_EFFECT: \u03b8=0.1262 (p=0.0000)"
+    ]
+  },
+  "STL": {
+    "model": "STL",
+    "n_obs": 30,
+    "period": 7,
+    "trend_strength": 0.1457,
+    "seasonal_strength": 0.4354,
+    "peak_period": 6,
+    "trough_period": 5,
+    "seasonal_range_pct": 5.89,
+    "n_anomalies": 0,
+    "alerts": []
+  },
+  "BayesianVAR": {
+    "model": "BayesianVAR",
+    "n_obs": 80,
+    "n_vars": 3,
+    "n_lags": 2,
+    "var_names": [
+      "rask",
+      "cask",
+      "fuel"
+    ],
+    "aic": -1084.74,
+    "fevd_summary": {
+      "shock_var0_in_var0": 1.0,
+      "shock_var1_in_var0": 0.0,
+      "shock_var2_in_var0": 0.0,
+      "shock_var0_in_var1": 0.6772,
+      "shock_var1_in_var1": 0.3228,
+      "shock_var2_in_var1": 0.0,
+      "shock_var0_in_var2": 0.9775,
+      "shock_var1_in_var2": 0.0004,
+      "shock_var2_in_var2": 0.022
+    },
+    "alerts": []
+  }
+}

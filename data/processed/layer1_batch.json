@@ -1,0 +1,852 @@
+[
+  {
+    "flight_id": "fbbd5bf9",
+    "flight_number": "FC1000",
+    "route": "WAW-CDG",
+    "departure_dt": "2026-03-20 17:44:05.271859+00:00",
+    "revenue": {
+      "pax_revenue_usd": 24103.98,
+      "cargo_revenue_usd": 1705.39,
+      "ancillary_usd": 4949.72,
+      "total_revenue_usd": 30759.09
+    },
+    "costs": {
+      "flight_id": "fbbd5bf9",
+      "fuel_cost_usd": 3763.37,
+      "fuel_hedge_saving_usd": 25.43,
+      "navigation_cost_usd": 2173.87,
+      "landing_fees_usd": 1587.57,
+      "ground_handling_usd": 2211.44,
+      "crew_cost_usd": 1635.4,
+      "maintenance_cost_usd": 1062.53,
+      "ownership_cost_usd": 1163.5,
+      "catering_usd": 1001.0,
+      "distribution_usd": 1313.32,
+      "insurance_usd": 203.75,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 0.0,
+      "carbon_cost_usd": 856.49,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 13812.28,
+      "ebit_margin_pct": 44.9,
+      "rask_usd": 0.12519,
+      "cask_usd": 0.068974,
+      "yield_usd_per_pkm": 0.1204,
+      "breakeven_lf_pct": 44.89,
+      "actual_lf_pct": 81.48
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "aaed3b20",
+    "flight_number": "FC1001",
+    "route": "LHR-JFK",
+    "departure_dt": "2026-03-07 02:44:05.272238+00:00",
+    "revenue": {
+      "pax_revenue_usd": 207087.2,
+      "cargo_revenue_usd": 10077.91,
+      "ancillary_usd": 9737.68,
+      "total_revenue_usd": 226902.79
+    },
+    "costs": {
+      "flight_id": "aaed3b20",
+      "fuel_cost_usd": 44895.15,
+      "fuel_hedge_saving_usd": 689.19,
+      "navigation_cost_usd": 13210.27,
+      "landing_fees_usd": 3732.0,
+      "ground_handling_usd": 2141.44,
+      "crew_cost_usd": 8703.0,
+      "maintenance_cost_usd": 8061.74,
+      "ownership_cost_usd": 18720.0,
+      "catering_usd": 8272.5,
+      "distribution_usd": 5556.51,
+      "insurance_usd": 571.2,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 0.0,
+      "carbon_cost_usd": 2652.86,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 111075.31,
+      "ebit_margin_pct": 48.95,
+      "rask_usd": 0.110795,
+      "cask_usd": 0.056558,
+      "yield_usd_per_pkm": 0.120754,
+      "breakeven_lf_pct": 42.75,
+      "actual_lf_pct": 83.74
+    },
+    "alerts": [
+      "HIGH_FUEL_RATIO: 38.8%",
+      "HIGH_CARBON_COST: $2,653"
+    ]
+  },
+  {
+    "flight_id": "e0cef316",
+    "flight_number": "FC1002",
+    "route": "AMS-ORD",
+    "departure_dt": "2026-02-25 17:44:05.272419+00:00",
+    "revenue": {
+      "pax_revenue_usd": 114313.0,
+      "cargo_revenue_usd": 11252.78,
+      "ancillary_usd": 3582.65,
+      "total_revenue_usd": 129148.43
+    },
+    "costs": {
+      "flight_id": "e0cef316",
+      "fuel_cost_usd": 18089.76,
+      "fuel_hedge_saving_usd": 86.36,
+      "navigation_cost_usd": 7265.16,
+      "landing_fees_usd": 1627.57,
+      "ground_handling_usd": 1638.72,
+      "crew_cost_usd": 6826.2,
+      "maintenance_cost_usd": 4600.82,
+      "ownership_cost_usd": 5603.0,
+      "catering_usd": 4237.5,
+      "distribution_usd": 3147.88,
+      "insurance_usd": 515.1,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 10184.4,
+      "carbon_cost_usd": 1088.88,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 64409.8,
+      "ebit_margin_pct": 49.87,
+      "rask_usd": 0.101989,
+      "cask_usd": 0.051124,
+      "yield_usd_per_pkm": 0.107306,
+      "breakeven_lf_pct": 42.17,
+      "actual_lf_pct": 84.13
+    },
+    "alerts": [
+      "EU261_EXPOSURE: 300min delay, cause=TECH"
+    ]
+  },
+  {
+    "flight_id": "84a9f609",
+    "flight_number": "FC1003",
+    "route": "WAW-CDG",
+    "departure_dt": "2026-04-03 18:44:05.272643+00:00",
+    "revenue": {
+      "pax_revenue_usd": 43506.75,
+      "cargo_revenue_usd": 3329.66,
+      "ancillary_usd": 7420.63,
+      "total_revenue_usd": 54257.04
+    },
+    "costs": {
+      "flight_id": "84a9f609",
+      "fuel_cost_usd": 11257.34,
+      "fuel_hedge_saving_usd": 0.0,
+      "navigation_cost_usd": 5667.27,
+      "landing_fees_usd": 3620.0,
+      "ground_handling_usd": 2870.88,
+      "crew_cost_usd": 2649.6,
+      "maintenance_cost_usd": 2178.7,
+      "ownership_cost_usd": 4914.0,
+      "catering_usd": 1917.5,
+      "distribution_usd": 2362.0,
+      "insurance_usd": 321.05,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 2036.88,
+      "carbon_cost_usd": 2648.23,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 11813.59,
+      "ebit_margin_pct": 21.77,
+      "rask_usd": 0.113106,
+      "cask_usd": 0.088479,
+      "yield_usd_per_pkm": 0.113447,
+      "breakeven_lf_pct": 62.54,
+      "actual_lf_pct": 79.95
+    },
+    "alerts": [
+      "HIGH_CARBON_COST: $2,648"
+    ]
+  },
+  {
+    "flight_id": "756f4572",
+    "flight_number": "FC1004",
+    "route": "WAW-BCN",
+    "departure_dt": "2026-04-14 02:44:05.272785+00:00",
+    "revenue": {
+      "pax_revenue_usd": 91554.34,
+      "cargo_revenue_usd": 3668.11,
+      "ancillary_usd": 9665.61,
+      "total_revenue_usd": 104888.06
+    },
+    "costs": {
+      "flight_id": "756f4572",
+      "fuel_cost_usd": 16262.32,
+      "fuel_hedge_saving_usd": 0.0,
+      "navigation_cost_usd": 8410.12,
+      "landing_fees_usd": 4537.8,
+      "ground_handling_usd": 2971.92,
+      "crew_cost_usd": 3709.8,
+      "maintenance_cost_usd": 3763.03,
+      "ownership_cost_usd": 7896.0,
+      "catering_usd": 2398.5,
+      "distribution_usd": 4298.26,
+      "insurance_usd": 422.1,
+      "eu261_liability_usd": 151290.0,
+      "delay_propagation_usd": 8147.52,
+      "carbon_cost_usd": 3941.51,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": -113160.82,
+      "ebit_margin_pct": -107.89,
+      "rask_usd": 0.126128,
+      "cask_usd": 0.262204,
+      "yield_usd_per_pkm": 0.11815,
+      "breakeven_lf_pct": 193.71,
+      "actual_lf_pct": 93.18
+    },
+    "alerts": [
+      "LOSS_MAKING: EBIT=$-113,161",
+      "BELOW_BREAKEVEN: LF=93.2% < breakeven=193.7%",
+      "CASK_EXCEEDS_RASK: CASK=0.26220 RASK=0.12613",
+      "EU261_EXPOSURE: 240min delay, cause=OPS",
+      "HIGH_CARBON_COST: $3,942"
+    ]
+  },
+  {
+    "flight_id": "881eabf5",
+    "flight_number": "FC1005",
+    "route": "CDG-NRT",
+    "departure_dt": "2026-03-31 05:44:05.272913+00:00",
+    "revenue": {
+      "pax_revenue_usd": 140214.94,
+      "cargo_revenue_usd": 17734.7,
+      "ancillary_usd": 3387.72,
+      "total_revenue_usd": 161337.36
+    },
+    "costs": {
+      "flight_id": "881eabf5",
+      "fuel_cost_usd": 25997.99,
+      "fuel_hedge_saving_usd": 256.75,
+      "navigation_cost_usd": 9952.04,
+      "landing_fees_usd": 1458.5,
+      "ground_handling_usd": 1599.52,
+      "crew_cost_usd": 9607.8,
+      "maintenance_cost_usd": 5991.21,
+      "ownership_cost_usd": 7613.6,
+      "catering_usd": 3711.5,
+      "distribution_usd": 3691.12,
+      "insurance_usd": 663.8,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 2036.88,
+      "carbon_cost_usd": 1551.06,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 87719.08,
+      "ebit_margin_pct": 54.37,
+      "rask_usd": 0.092404,
+      "cask_usd": 0.042164,
+      "yield_usd_per_pkm": 0.103994,
+      "breakeven_lf_pct": 35.24,
+      "actual_lf_pct": 77.22
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "51203445",
+    "flight_number": "FC1006",
+    "route": "WAW-LHR",
+    "departure_dt": "2026-03-23 08:44:05.273038+00:00",
+    "revenue": {
+      "pax_revenue_usd": 26166.35,
+      "cargo_revenue_usd": 2080.34,
+      "ancillary_usd": 5484.89,
+      "total_revenue_usd": 33731.58
+    },
+    "costs": {
+      "flight_id": "51203445",
+      "fuel_cost_usd": 4519.71,
+      "fuel_hedge_saving_usd": 172.93,
+      "navigation_cost_usd": 2315.3,
+      "landing_fees_usd": 1587.57,
+      "ground_handling_usd": 2231.92,
+      "crew_cost_usd": 1817.8,
+      "maintenance_cost_usd": 1227.24,
+      "ownership_cost_usd": 1319.5,
+      "catering_usd": 1001.0,
+      "distribution_usd": 1389.98,
+      "insurance_usd": 214.55,
+      "eu261_liability_usd": 1540.0,
+      "delay_propagation_usd": 6110.64,
+      "carbon_cost_usd": 972.51,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 7656.79,
+      "ebit_margin_pct": 22.7,
+      "rask_usd": 0.123085,
+      "cask_usd": 0.095146,
+      "yield_usd_per_pkm": 0.11718,
+      "breakeven_lf_pct": 62.99,
+      "actual_lf_pct": 81.48
+    },
+    "alerts": [
+      "EU261_EXPOSURE: 180min delay, cause=ATC"
+    ]
+  },
+  {
+    "flight_id": "148864c8",
+    "flight_number": "FC1007",
+    "route": "FRA-SIN",
+    "departure_dt": "2026-03-05 08:44:05.273154+00:00",
+    "revenue": {
+      "pax_revenue_usd": 405880.9,
+      "cargo_revenue_usd": 20836.61,
+      "ancillary_usd": 14112.53,
+      "total_revenue_usd": 440830.04
+    },
+    "costs": {
+      "flight_id": "148864c8",
+      "fuel_cost_usd": 87578.75,
+      "fuel_hedge_saving_usd": 4209.82,
+      "navigation_cost_usd": 24936.29,
+      "landing_fees_usd": 4529.8,
+      "ground_handling_usd": 2361.52,
+      "crew_cost_usd": 15588.6,
+      "maintenance_cost_usd": 18321.13,
+      "ownership_cost_usd": 37072.0,
+      "catering_usd": 9862.0,
+      "distribution_usd": 10202.49,
+      "insurance_usd": 890.2,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 1018.44,
+      "carbon_cost_usd": 4876.56,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 227802.08,
+      "ebit_margin_pct": 51.68,
+      "rask_usd": 0.107039,
+      "cask_usd": 0.051726,
+      "yield_usd_per_pkm": 0.106052,
+      "breakeven_lf_pct": 44.91,
+      "actual_lf_pct": 92.93
+    },
+    "alerts": [
+      "HIGH_FUEL_RATIO: 41.1%",
+      "HIGH_CARBON_COST: $4,877"
+    ]
+  },
+  {
+    "flight_id": "975b020f",
+    "flight_number": "FC1008",
+    "route": "LHR-JFK",
+    "departure_dt": "2026-04-16 01:44:05.273270+00:00",
+    "revenue": {
+      "pax_revenue_usd": 96419.37,
+      "cargo_revenue_usd": 8122.54,
+      "ancillary_usd": 4574.7,
+      "total_revenue_usd": 109116.61
+    },
+    "costs": {
+      "flight_id": "975b020f",
+      "fuel_cost_usd": 13907.93,
+      "fuel_hedge_saving_usd": 0.0,
+      "navigation_cost_usd": 6089.53,
+      "landing_fees_usd": 1474.5,
+      "ground_handling_usd": 1545.12,
+      "crew_cost_usd": 5716.6,
+      "maintenance_cost_usd": 3976.49,
+      "ownership_cost_usd": 4439.2,
+      "catering_usd": 3778.5,
+      "distribution_usd": 2600.02,
+      "insurance_usd": 435.0,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 0.0,
+      "carbon_cost_usd": 903.97,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 64249.75,
+      "ebit_margin_pct": 58.88,
+      "rask_usd": 0.109226,
+      "cask_usd": 0.044912,
+      "yield_usd_per_pkm": 0.123212,
+      "breakeven_lf_pct": 32.21,
+      "actual_lf_pct": 78.33
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "9d6828f5",
+    "flight_number": "FC1009",
+    "route": "LHR-DXB",
+    "departure_dt": "2026-03-28 15:44:05.273481+00:00",
+    "revenue": {
+      "pax_revenue_usd": 73546.83,
+      "cargo_revenue_usd": 8764.8,
+      "ancillary_usd": 2964.86,
+      "total_revenue_usd": 85276.49
+    },
+    "costs": {
+      "flight_id": "9d6828f5",
+      "fuel_cost_usd": 12078.25,
+      "fuel_hedge_saving_usd": 0.0,
+      "navigation_cost_usd": 6042.99,
+      "landing_fees_usd": 1314.5,
+      "ground_handling_usd": 1502.8,
+      "crew_cost_usd": 5602.6,
+      "maintenance_cost_usd": 4072.76,
+      "ownership_cost_usd": 4346.2,
+      "catering_usd": 3234.5,
+      "distribution_usd": 2042.08,
+      "insurance_usd": 412.25,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 0.0,
+      "carbon_cost_usd": 885.14,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 43742.42,
+      "ebit_margin_pct": 51.29,
+      "rask_usd": 0.086138,
+      "cask_usd": 0.041954,
+      "yield_usd_per_pkm": 0.110514,
+      "breakeven_lf_pct": 32.74,
+      "actual_lf_pct": 67.22
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "76bcf3a3",
+    "flight_number": "FC1010",
+    "route": "CDG-NRT",
+    "departure_dt": "2026-02-21 18:44:05.273612+00:00",
+    "revenue": {
+      "pax_revenue_usd": 333802.83,
+      "cargo_revenue_usd": 13544.3,
+      "ancillary_usd": 8522.34,
+      "total_revenue_usd": 355869.47
+    },
+    "costs": {
+      "flight_id": "76bcf3a3",
+      "fuel_cost_usd": 77742.89,
+      "fuel_hedge_saving_usd": 1831.89,
+      "navigation_cost_usd": 20575.79,
+      "landing_fees_usd": 3884.0,
+      "ground_handling_usd": 2132.32,
+      "crew_cost_usd": 14505.6,
+      "maintenance_cost_usd": 14012.43,
+      "ownership_cost_usd": 31954.0,
+      "catering_usd": 8792.0,
+      "distribution_usd": 8479.05,
+      "insurance_usd": 815.45,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 2036.88,
+      "carbon_cost_usd": 4527.38,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 168243.56,
+      "ebit_margin_pct": 47.28,
+      "rask_usd": 0.099424,
+      "cask_usd": 0.05242,
+      "yield_usd_per_pkm": 0.104917,
+      "breakeven_lf_pct": 46.87,
+      "actual_lf_pct": 88.89
+    },
+    "alerts": [
+      "HIGH_FUEL_RATIO: 41.4%",
+      "HIGH_CARBON_COST: $4,527"
+    ]
+  },
+  {
+    "flight_id": "6f5907af",
+    "flight_number": "FC1011",
+    "route": "FRA-SIN",
+    "departure_dt": "2026-03-21 03:44:05.273735+00:00",
+    "revenue": {
+      "pax_revenue_usd": 369206.43,
+      "cargo_revenue_usd": 17072.64,
+      "ancillary_usd": 7336.01,
+      "total_revenue_usd": 393615.08
+    },
+    "costs": {
+      "flight_id": "6f5907af",
+      "fuel_cost_usd": 86052.47,
+      "fuel_hedge_saving_usd": 3443.97,
+      "navigation_cost_usd": 21818.17,
+      "landing_fees_usd": 3924.0,
+      "ground_handling_usd": 2189.2,
+      "crew_cost_usd": 15554.4,
+      "maintenance_cost_usd": 15202.29,
+      "ownership_cost_usd": 34346.0,
+      "catering_usd": 8914.5,
+      "distribution_usd": 9323.47,
+      "insurance_usd": 860.85,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 2036.88,
+      "carbon_cost_usd": 4863.7,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 191973.12,
+      "ebit_margin_pct": 48.77,
+      "rask_usd": 0.102568,
+      "cask_usd": 0.052544,
+      "yield_usd_per_pkm": 0.106608,
+      "breakeven_lf_pct": 46.23,
+      "actual_lf_pct": 90.24
+    },
+    "alerts": [
+      "HIGH_FUEL_RATIO: 42.7%",
+      "HIGH_CARBON_COST: $4,864"
+    ]
+  },
+  {
+    "flight_id": "1ed088da",
+    "flight_number": "FC1012",
+    "route": "WAW-CDG",
+    "departure_dt": "2026-03-11 06:44:05.273852+00:00",
+    "revenue": {
+      "pax_revenue_usd": 19220.0,
+      "cargo_revenue_usd": 2079.17,
+      "ancillary_usd": 4006.36,
+      "total_revenue_usd": 25305.53
+    },
+    "costs": {
+      "flight_id": "1ed088da",
+      "fuel_cost_usd": 3945.4,
+      "fuel_hedge_saving_usd": 54.81,
+      "navigation_cost_usd": 2173.87,
+      "landing_fees_usd": 1499.57,
+      "ground_handling_usd": 2224.16,
+      "crew_cost_usd": 1681.0,
+      "maintenance_cost_usd": 1136.59,
+      "ownership_cost_usd": 1202.5,
+      "catering_usd": 929.5,
+      "distribution_usd": 1082.4,
+      "insurance_usd": 197.65,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 0.0,
+      "carbon_cost_usd": 886.88,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 8400.83,
+      "ebit_margin_pct": 33.2,
+      "rask_usd": 0.102994,
+      "cask_usd": 0.068802,
+      "yield_usd_per_pkm": 0.103389,
+      "breakeven_lf_pct": 50.54,
+      "actual_lf_pct": 75.66
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "f2c189be",
+    "flight_number": "FC1013",
+    "route": "WAW-CDG",
+    "departure_dt": "2026-03-25 07:44:05.273956+00:00",
+    "revenue": {
+      "pax_revenue_usd": 22529.09,
+      "cargo_revenue_usd": 1565.62,
+      "ancillary_usd": 4229.54,
+      "total_revenue_usd": 28324.25
+    },
+    "costs": {
+      "flight_id": "f2c189be",
+      "fuel_cost_usd": 4572.39,
+      "fuel_hedge_saving_usd": 513.24,
+      "navigation_cost_usd": 2173.87,
+      "landing_fees_usd": 1507.57,
+      "ground_handling_usd": 2161.52,
+      "crew_cost_usd": 1620.2,
+      "maintenance_cost_usd": 987.93,
+      "ownership_cost_usd": 1150.5,
+      "catering_usd": 936.0,
+      "distribution_usd": 1220.92,
+      "insurance_usd": 194.85,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 0.0,
+      "carbon_cost_usd": 850.06,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 11461.68,
+      "ebit_margin_pct": 40.47,
+      "rask_usd": 0.11528,
+      "cask_usd": 0.068631,
+      "yield_usd_per_pkm": 0.120348,
+      "breakeven_lf_pct": 45.36,
+      "actual_lf_pct": 76.19
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "a9c287b6",
+    "flight_number": "FC1014",
+    "route": "WAW-BCN",
+    "departure_dt": "2026-03-24 20:44:05.274051+00:00",
+    "revenue": {
+      "pax_revenue_usd": 83799.01,
+      "cargo_revenue_usd": 1572.48,
+      "ancillary_usd": 11051.8,
+      "total_revenue_usd": 96423.29
+    },
+    "costs": {
+      "flight_id": "a9c287b6",
+      "fuel_cost_usd": 16447.24,
+      "fuel_hedge_saving_usd": 0.0,
+      "navigation_cost_usd": 8410.12,
+      "landing_fees_usd": 4577.8,
+      "ground_handling_usd": 2821.6,
+      "crew_cost_usd": 3675.6,
+      "maintenance_cost_usd": 3692.07,
+      "ownership_cost_usd": 7812.0,
+      "catering_usd": 2431.0,
+      "distribution_usd": 4054.08,
+      "insurance_usd": 424.75,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 4073.76,
+      "carbon_cost_usd": 3893.37,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 34109.9,
+      "ebit_margin_pct": 35.38,
+      "rask_usd": 0.115949,
+      "cask_usd": 0.074932,
+      "yield_usd_per_pkm": 0.106696,
+      "breakeven_lf_pct": 61.03,
+      "actual_lf_pct": 94.44
+    },
+    "alerts": [
+      "HIGH_CARBON_COST: $3,893"
+    ]
+  },
+  {
+    "flight_id": "80189c09",
+    "flight_number": "FC1015",
+    "route": "WAW-LHR",
+    "departure_dt": "2026-02-26 13:44:05.274152+00:00",
+    "revenue": {
+      "pax_revenue_usd": 61056.84,
+      "cargo_revenue_usd": 1877.11,
+      "ancillary_usd": 11627.26,
+      "total_revenue_usd": 74561.21
+    },
+    "costs": {
+      "flight_id": "80189c09",
+      "fuel_cost_usd": 13969.36,
+      "fuel_hedge_saving_usd": 941.13,
+      "navigation_cost_usd": 7115.9,
+      "landing_fees_usd": 4497.8,
+      "ground_handling_usd": 2880.56,
+      "crew_cost_usd": 2820.6,
+      "maintenance_cost_usd": 2705.74,
+      "ownership_cost_usd": 5712.0,
+      "catering_usd": 2366.0,
+      "distribution_usd": 3195.66,
+      "insurance_usd": 383.0,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 0.0,
+      "carbon_cost_usd": 2845.0,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 27010.72,
+      "ebit_margin_pct": 36.23,
+      "rask_usd": 0.129852,
+      "cask_usd": 0.082812,
+      "yield_usd_per_pkm": 0.115682,
+      "breakeven_lf_pct": 58.62,
+      "actual_lf_pct": 91.92
+    },
+    "alerts": [
+      "HIGH_CARBON_COST: $2,845"
+    ]
+  },
+  {
+    "flight_id": "2f6a2b7f",
+    "flight_number": "FC1016",
+    "route": "WAW-LHR",
+    "departure_dt": "2026-04-05 12:44:05.274314+00:00",
+    "revenue": {
+      "pax_revenue_usd": 22495.16,
+      "cargo_revenue_usd": 2784.7,
+      "ancillary_usd": 3614.55,
+      "total_revenue_usd": 28894.41
+    },
+    "costs": {
+      "flight_id": "2f6a2b7f",
+      "fuel_cost_usd": 4539.09,
+      "fuel_hedge_saving_usd": 166.19,
+      "navigation_cost_usd": 2315.3,
+      "landing_fees_usd": 1451.57,
+      "ground_handling_usd": 2258.48,
+      "crew_cost_usd": 1825.4,
+      "maintenance_cost_usd": 1197.6,
+      "ownership_cost_usd": 1326.0,
+      "catering_usd": 890.5,
+      "distribution_usd": 1218.18,
+      "insurance_usd": 201.4,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 3055.32,
+      "carbon_cost_usd": 979.61,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 7802.14,
+      "ebit_margin_pct": 27.0,
+      "rask_usd": 0.105435,
+      "cask_usd": 0.076965,
+      "yield_usd_per_pkm": 0.11324,
+      "breakeven_lf_pct": 52.91,
+      "actual_lf_pct": 72.49
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "f18d059d",
+    "flight_number": "FC1017",
+    "route": "AMS-ORD",
+    "departure_dt": "2026-03-04 06:44:05.274409+00:00",
+    "revenue": {
+      "pax_revenue_usd": 118426.75,
+      "cargo_revenue_usd": 12166.13,
+      "ancillary_usd": 3265.13,
+      "total_revenue_usd": 133858.01
+    },
+    "costs": {
+      "flight_id": "f18d059d",
+      "fuel_cost_usd": 21527.47,
+      "fuel_hedge_saving_usd": 2128.49,
+      "navigation_cost_usd": 7265.16,
+      "landing_fees_usd": 1667.57,
+      "ground_handling_usd": 1677.44,
+      "crew_cost_usd": 6803.4,
+      "maintenance_cost_usd": 5252.2,
+      "ownership_cost_usd": 5583.5,
+      "catering_usd": 4396.0,
+      "distribution_usd": 3179.95,
+      "insurance_usd": 517.75,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 2036.88,
+      "carbon_cost_usd": 1084.73,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 74994.45,
+      "ebit_margin_pct": 56.03,
+      "rask_usd": 0.105708,
+      "cask_usd": 0.046485,
+      "yield_usd_per_pkm": 0.107778,
+      "breakeven_lf_pct": 38.16,
+      "actual_lf_pct": 86.77
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "fb9b8a43",
+    "flight_number": "FC1018",
+    "route": "FRA-SIN",
+    "departure_dt": "2026-03-07 14:44:05.274507+00:00",
+    "revenue": {
+      "pax_revenue_usd": 171325.7,
+      "cargo_revenue_usd": 18340.61,
+      "ancillary_usd": 3512.49,
+      "total_revenue_usd": 193178.8
+    },
+    "costs": {
+      "flight_id": "fb9b8a43",
+      "fuel_cost_usd": 27644.96,
+      "fuel_hedge_saving_usd": 74.87,
+      "navigation_cost_usd": 10753.63,
+      "landing_fees_usd": 1579.57,
+      "ground_handling_usd": 1633.52,
+      "crew_cost_usd": 10322.2,
+      "maintenance_cost_usd": 7424.95,
+      "ownership_cost_usd": 8593.0,
+      "catering_usd": 4090.5,
+      "distribution_usd": 4377.71,
+      "insurance_usd": 717.3,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 0.0,
+      "carbon_cost_usd": 1669.97,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 114446.36,
+      "ebit_margin_pct": 59.24,
+      "rask_usd": 0.09828,
+      "cask_usd": 0.040055,
+      "yield_usd_per_pkm": 0.107671,
+      "breakeven_lf_pct": 32.99,
+      "actual_lf_pct": 80.95
+    },
+    "alerts": []
+  },
+  {
+    "flight_id": "6488123d",
+    "flight_number": "FC1019",
+    "route": "FRA-SIN",
+    "departure_dt": "2026-04-10 06:44:05.274610+00:00",
+    "revenue": {
+      "pax_revenue_usd": 179247.17,
+      "cargo_revenue_usd": 9979.01,
+      "ancillary_usd": 4364.24,
+      "total_revenue_usd": 193590.42
+    },
+    "costs": {
+      "flight_id": "6488123d",
+      "fuel_cost_usd": 32709.27,
+      "fuel_hedge_saving_usd": 3020.44,
+      "navigation_cost_usd": 10753.63,
+      "landing_fees_usd": 1699.57,
+      "ground_handling_usd": 1547.52,
+      "crew_cost_usd": 10329.8,
+      "maintenance_cost_usd": 7742.36,
+      "ownership_cost_usd": 8599.5,
+      "catering_usd": 4494.0,
+      "distribution_usd": 4608.59,
+      "insurance_usd": 729.75,
+      "eu261_liability_usd": 0.0,
+      "delay_propagation_usd": 1018.44,
+      "carbon_cost_usd": 1670.44,
+      "cg_fuel_saving_usd": 0.0,
+      "tankering_saving_usd": 0.0
+    },
+    "kpis": {
+      "ebit_usd": 110707.99,
+      "ebit_margin_pct": 57.19,
+      "rask_usd": 0.098489,
+      "cask_usd": 0.042166,
+      "yield_usd_per_pkm": 0.102591,
+      "breakeven_lf_pct": 38.06,
+      "actual_lf_pct": 88.89
+    },
+    "alerts": [
+      "HIGH_FUEL_RATIO: 39.5%"
+    ]
+  }
+]
